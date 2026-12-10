@@ -9,4 +9,6 @@ public interface AdditionalServiceRepository extends JpaRepository<AdditionalSer
 
 	boolean existsByName(String name);
 
+	boolean existsByNameAndIdNot(String name, Long id);
+
 }

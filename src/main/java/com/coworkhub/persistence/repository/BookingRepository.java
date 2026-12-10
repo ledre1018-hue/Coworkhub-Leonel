@@ -30,6 +30,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
 	long countByRoomId(Long roomId);
 
+	long countByMemberId(Long memberId);
+
 	/**
 	 * RN-01: reservas PENDING o CONFIRMED de la sala que se cruzan con el rango [start, end).
 	 * Dos rangos se cruzan si b.start &lt; end y b.end &gt; start; una que termina justo cuando empieza la otra no se cruza.

@@ -9,4 +9,6 @@ public interface MembershipPlanRepository extends JpaRepository<MembershipPlan, 
 
 	boolean existsByName(String name);
 
+	boolean existsByNameAndIdNot(String name, Long id);
+
 }
