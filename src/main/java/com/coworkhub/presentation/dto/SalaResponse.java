@@ -7,8 +7,19 @@ import java.util.List;
 import com.coworkhub.persistence.entity.Room;
 import com.coworkhub.persistence.entity.RoomType;
 
-public record SalaResponse(Long id, String nombre, RoomType tipo, Integer capacidad, BigDecimal tarifaHora,
-		boolean activa, Long sedeId, String sedeNombre, List<EquipamientoResponse> equipamientos) {
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Sala con su sede y su equipamiento")
+public record SalaResponse(
+		@Schema(description = "Id de la sala", example = "1") Long id,
+		@Schema(description = "Nombre", example = "Sala Andes") String nombre,
+		@Schema(description = "Tipo de sala", example = "MEETING_ROOM") RoomType tipo,
+		@Schema(description = "Capacidad máxima", example = "10") Integer capacidad,
+		@Schema(description = "Tarifa por hora", example = "50000.00") BigDecimal tarifaHora,
+		@Schema(description = "Si la sala está activa", example = "true") boolean activa,
+		@Schema(description = "Id de la sede", example = "1") Long sedeId,
+		@Schema(description = "Nombre de la sede", example = "CoWorkHub Centro") String sedeNombre,
+		@Schema(description = "Equipamiento de la sala") List<EquipamientoResponse> equipamientos) {
 
 	public static SalaResponse desde(Room r) {
 		List<EquipamientoResponse> equipamientos = r.getEquipment()

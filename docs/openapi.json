@@ -1,0 +1,5047 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CoWorkHub API",
+    "description": "API REST de CoWorkHub para gestionar una red de espacios de coworking: sedes, salas, equipamientos, servicios adicionales, planes de membres\u00eda, miembros, disponibilidad y reservas con c\u00e1lculo de costos, cancelaciones y consumo mensual.\n\nTodos los errores responden con el mismo cuerpo: `{\"error\": \"mensaje\", \"codigo\": \"RN-xx | VALIDACION | NO_ENCONTRADO | ERROR_INTERNO\", \"timestamp\": \"2030-06-03T13:00:00Z\"}`.\n\nLa autenticaci\u00f3n con JWT (bot\u00f3n Authorize) y los roles ADMIN, RECEPTIONIST y MEMBER se aplicar\u00e1n en la fase de seguridad; por ahora ning\u00fan endpoint exige token.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservas",
+      "description": "Reservas: creaci\u00f3n con costos, servicios, estados y cancelaci\u00f3n (RF-05, RN-01 a RN-10)"
+    },
+    {
+      "name": "Sedes",
+      "description": "Cat\u00e1logo de sedes (RF-01)"
+    },
+    {
+      "name": "Miembros",
+      "description": "Registro y gesti\u00f3n de miembros, y su consumo mensual (RF-02, RF-07)"
+    },
+    {
+      "name": "Servicios adicionales",
+      "description": "Cat\u00e1logo de servicios adicionales para las reservas (RF-01)"
+    },
+    {
+      "name": "Equipamientos",
+      "description": "Cat\u00e1logo de equipamientos de las salas (RF-01)"
+    },
+    {
+      "name": "Planes",
+      "description": "Cat\u00e1logo de planes de membres\u00eda (RF-01)"
+    },
+    {
+      "name": "Disponibilidad",
+      "description": "B\u00fasqueda de salas libres (RF-04)"
+    },
+    {
+      "name": "Salas",
+      "description": "Cat\u00e1logo de salas con su sede y equipamiento (RF-01)"
+    }
+  ],
+  "paths": {
+    "/api/servicios-adicionales/{id}": {
+      "get": {
+        "tags": [
+          "Servicios adicionales"
+        ],
+        "summary": "Obtener un servicio adicional",
+        "description": "Devuelve el servicio adicional con el id indicado.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "obtener",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el servicio adicional",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El servicio adicional encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicioAdicionalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El servicio adicional con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Servicios adicionales"
+        ],
+        "summary": "Actualizar el servicio adicional",
+        "description": "Reemplaza los datos de el servicio adicional. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "actualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el servicio adicional",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicioAdicionalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "El servicio adicional actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicioAdicionalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El servicio adicional con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un servicio adicional con el nombre 'Caf\u00e9'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Servicios adicionales"
+        ],
+        "summary": "Eliminar el servicio adicional",
+        "description": "Elimina el servicio adicional. Si se us\u00f3 en alguna reserva responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el servicio adicional",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El servicio adicional con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar el servicio 'Caf\u00e9' porque se us\u00f3 en una o m\u00e1s reservas",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sedes/{id}": {
+      "get": {
+        "tags": [
+          "Sedes"
+        ],
+        "summary": "Obtener una sede",
+        "description": "Devuelve la sede con el id indicado.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "obtener_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sede",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La sede encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SedeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Sedes"
+        ],
+        "summary": "Actualizar la sede",
+        "description": "Reemplaza los datos de la sede.\n\n**Roles:** ADMIN.",
+        "operationId": "actualizar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sede",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SedeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "La sede actualizada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SedeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sedes"
+        ],
+        "summary": "Eliminar la sede",
+        "description": "Elimina la sede. Si tiene salas responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sede",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar la sede 'CoWorkHub Centro' porque tiene 3 sala(s)",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salas/{id}": {
+      "get": {
+        "tags": [
+          "Salas"
+        ],
+        "summary": "Obtener una sala",
+        "description": "Devuelve la sala con el id indicado.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "obtener_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sala",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La sala encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sala con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Salas"
+        ],
+        "summary": "Actualizar la sala",
+        "description": "Reemplaza los datos de la sala. Si hay nombre repetido dentro de la misma sede responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "actualizar_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sala",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "La sala actualizada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sala con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe una sala con el nombre 'Sala Andes' en la sede 'CoWorkHub Centro'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Salas"
+        ],
+        "summary": "Eliminar la sala",
+        "description": "Elimina la sala. Si tiene reservas (cualquiera) responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la sala",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sala con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar la sala 'Sala Andes' porque tiene 6 reserva(s)",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/planes/{id}": {
+      "get": {
+        "tags": [
+          "Planes"
+        ],
+        "summary": "Obtener un plan",
+        "description": "Devuelve el plan con el id indicado.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "obtener_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el plan",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El plan encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El plan con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Planes"
+        ],
+        "summary": "Actualizar el plan",
+        "description": "Reemplaza los datos de el plan. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "actualizar_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el plan",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "El plan actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El plan con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un plan con el nombre 'B\u00e1sico'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Planes"
+        ],
+        "summary": "Eliminar el plan",
+        "description": "Elimina el plan. Si tiene miembros responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el plan",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El plan con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar el plan 'B\u00e1sico' porque tiene 2 miembro(s)",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/miembros/{id}": {
+      "get": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Obtener un miembro",
+        "description": "Devuelve el miembro con el id indicado, sin la contrase\u00f1a.\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "obtener_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Miembro encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiembroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El miembro con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Actualizar un miembro",
+        "description": "Actualiza nombre, email y plan. El email es \u00fanico (409 RN-11).\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "actualizar_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiembroUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Miembro actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiembroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "miembro": {
+                    "description": "miembro",
+                    "value": {
+                      "error": "El miembro con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "plan": {
+                    "description": "plan",
+                    "value": {
+                      "error": "El plan con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un miembro con el email 'ana.gomez@example.com'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Eliminar un miembro",
+        "description": "Elimina el miembro y su cuenta. Si tiene reservas responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El miembro con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar el miembro 'Ana G\u00f3mez' porque tiene 4 reserva(s)",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipamientos/{id}": {
+      "get": {
+        "tags": [
+          "Equipamientos"
+        ],
+        "summary": "Obtener un equipamiento",
+        "description": "Devuelve el equipamiento con el id indicado.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "obtener_5",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el equipamiento",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El equipamiento encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipamientoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El equipamiento con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Equipamientos"
+        ],
+        "summary": "Actualizar el equipamiento",
+        "description": "Reemplaza los datos de el equipamiento. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "actualizar_5",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el equipamiento",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipamientoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "El equipamiento actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipamientoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El equipamiento con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un equipamiento con el nombre 'Proyector'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Equipamientos"
+        ],
+        "summary": "Eliminar el equipamiento",
+        "description": "Elimina el equipamiento. Si est\u00e1 asignado a alguna sala responde 409 RN-12.\n\n**Roles:** ADMIN.",
+        "operationId": "eliminar_5",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de el equipamiento",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eliminado, sin cuerpo"
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El equipamiento con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede eliminar el equipamiento 'Proyector' porque est\u00e1 asignado a una o m\u00e1s salas",
+                  "codigo": "RN-12",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicios-adicionales": {
+      "get": {
+        "tags": [
+          "Servicios adicionales"
+        ],
+        "summary": "Listar los servicios adicionales",
+        "description": "Devuelve el listado de los servicios adicionales.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "listar",
+        "responses": {
+          "200": {
+            "description": "Lista de los servicios adicionales",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServicioAdicionalResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Servicios adicionales"
+        ],
+        "summary": "Crear el servicio adicional",
+        "description": "Crea el servicio adicional. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "crear",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicioAdicionalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "El servicio adicional creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicioAdicionalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un servicio adicional con el nombre 'Caf\u00e9'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sedes": {
+      "get": {
+        "tags": [
+          "Sedes"
+        ],
+        "summary": "Listar las sedes",
+        "description": "Devuelve el listado de las sedes.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "listar_1",
+        "responses": {
+          "200": {
+            "description": "Lista de las sedes",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SedeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sedes"
+        ],
+        "summary": "Crear la sede",
+        "description": "Crea la sede.\n\n**Roles:** ADMIN.",
+        "operationId": "crear_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SedeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "La sede creada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SedeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salas": {
+      "get": {
+        "tags": [
+          "Salas"
+        ],
+        "summary": "Listar las salas",
+        "description": "Devuelve el listado de las salas. Con ?sedeId= devuelve solo las salas de esa sede.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "listar_2",
+        "parameters": [
+          {
+            "name": "sedeId",
+            "in": "query",
+            "description": "Id de la sede para filtrar (opcional)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de las salas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Salas"
+        ],
+        "summary": "Crear la sala",
+        "description": "Crea la sala en su sede con los equipamientos de equipamientoIds. Si no se env\u00eda activa, queda activa. Si hay nombre repetido dentro de la misma sede responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "crear_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "La sala creada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La sede o alg\u00fan equipamiento no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe una sala con el nombre 'Sala Andes' en la sede 'CoWorkHub Centro'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas": {
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Listar reservas",
+        "description": "Requiere exactamente UNO de estos filtros: ?miembroId= | ?salaId= junto con ?fecha= | ?estado=. Sin filtro o con una combinaci\u00f3n inv\u00e1lida responde 400.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "listar_3",
+        "parameters": [
+          {
+            "name": "miembroId",
+            "in": "query",
+            "description": "Filtro 1: reservas del miembro",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "salaId",
+            "in": "query",
+            "description": "Filtro 2: reservas de la sala (junto con fecha)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "description": "Filtro 2: fecha yyyy-MM-dd (junto con salaId)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2030-06-04"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "description": "Filtro 3: estado de la reserva",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            },
+            "example": "PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservas que cumplen el filtro, ordenadas por inicio",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Usa exactamente un filtro: ?miembroId=, ?salaId= junto con ?fecha=, o ?estado=",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "miembro": {
+                    "description": "miembro",
+                    "value": {
+                      "error": "El miembro con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "sala": {
+                    "description": "sala",
+                    "value": {
+                      "error": "La sala con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Crear una reserva",
+        "description": "Crea la reserva en estado PENDING. Valida RN-02 (duraci\u00f3n de 30 min a 8 h en m\u00faltiplos de 30, mismo d\u00eda), RN-03 (horario de la sede, en el futuro y con la anticipaci\u00f3n m\u00ednima), RN-04 (sala activa y capacidad), RN-05 (miembro ACTIVE), RN-06 (m\u00e1ximo de reservas activas del plan) y RN-01 (sin traslape, tambi\u00e9n con solicitudes simult\u00e1neas). Calcula costoSala con las horas incluidas del plan y el descuento en exceso (RN-07) y guarda el precio vigente de cada servicio.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "crear_3",
+        "requestBody": {
+          "description": "Reserva a crear; servicios es opcional",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservaRequest"
+              },
+              "examples": {
+                "Con dos servicios": {
+                  "description": "Con dos servicios",
+                  "value": {
+                    "salaId": 1,
+                    "miembroId": 1,
+                    "inicio": "2030-06-04T10:00:00",
+                    "fin": "2030-06-04T12:00:00",
+                    "asistentes": 4,
+                    "servicios": [
+                      {
+                        "servicioId": 1,
+                        "cantidad": 3
+                      },
+                      {
+                        "servicioId": 3,
+                        "cantidad": 2
+                      }
+                    ]
+                  }
+                },
+                "Sin servicios": {
+                  "description": "Sin servicios",
+                  "value": {
+                    "salaId": 4,
+                    "miembroId": 3,
+                    "inicio": "2030-06-05T09:00:00",
+                    "fin": "2030-06-05T10:30:00",
+                    "asistentes": 6
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Reserva creada en estado PENDING",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El inicio es obligatorio (formato yyyy-MM-ddTHH:mm)",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "sala": {
+                    "description": "sala",
+                    "value": {
+                      "error": "La sala con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "miembro": {
+                    "description": "miembro",
+                    "value": {
+                      "error": "El miembro con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "servicio": {
+                    "description": "servicio",
+                    "value": {
+                      "error": "El servicio adicional con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RN-01 traslape": {
+                    "description": "RN-01 traslape",
+                    "value": {
+                      "error": "La sala ya est\u00e1 reservada en ese horario",
+                      "codigo": "RN-01",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-02 duraci\u00f3n": {
+                    "description": "RN-02 duraci\u00f3n",
+                    "value": {
+                      "error": "La duraci\u00f3n debe estar entre 30 minutos y 8 horas, en m\u00faltiplos de 30 minutos (se pidieron 45 minutos)",
+                      "codigo": "RN-02",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-03 horario": {
+                    "description": "RN-03 horario",
+                    "value": {
+                      "error": "La sede 'CoWorkHub Centro' atiende de 07:00 a 21:00",
+                      "codigo": "RN-03",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-04 sala": {
+                    "description": "RN-04 sala",
+                    "value": {
+                      "error": "La sala 'Sala Andes' admite m\u00e1ximo 10 asistentes (se pidieron 12)",
+                      "codigo": "RN-04",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-05 miembro": {
+                    "description": "RN-05 miembro",
+                    "value": {
+                      "error": "El miembro 'Elena Vargas' no est\u00e1 activo y no puede reservar",
+                      "codigo": "RN-05",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-06 m\u00e1ximo": {
+                    "description": "RN-06 m\u00e1ximo",
+                    "value": {
+                      "error": "El miembro ya tiene 2 reserva(s) activa(s) futura(s) y su plan permite m\u00e1ximo 2",
+                      "codigo": "RN-06",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}/servicios": {
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Agregar un servicio a la reserva",
+        "description": "Agrega el servicio con el precio vigente; si ya est\u00e1 en la reserva suma la cantidad y conserva su precio aplicado. Recalcula costoServicios y costoTotal. Solo mientras la reserva est\u00e1 PENDING (409 RN-10).\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "agregarServicio",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicioReservaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Reserva actualizada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "reserva": {
+                    "description": "reserva",
+                    "value": {
+                      "error": "La reserva con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "servicio": {
+                    "description": "servicio",
+                    "value": {
+                      "error": "El servicio adicional con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Solo se pueden agregar servicios mientras la reserva est\u00e1 PENDING (est\u00e1 CONFIRMED)",
+                  "codigo": "RN-10",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}/confirmar": {
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Confirmar una reserva",
+        "description": "PENDING \u2192 CONFIRMED. Cualquier otra transici\u00f3n responde 409 RN-09.\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "confirmar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva confirmada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La reserva con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede confirmar una reserva en estado CANCELLED",
+                  "codigo": "RN-09",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}/completar": {
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Completar una reserva",
+        "description": "CONFIRMED \u2192 COMPLETED. Cualquier otra transici\u00f3n responde 409 RN-09.\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "completar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva completada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La reserva con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No se puede confirmar una reserva en estado CANCELLED",
+                  "codigo": "RN-09",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Cancelar una reserva",
+        "description": "PENDING o CONFIRMED \u2192 CANCELLED (si no, 409 RN-09). Faltan 24 h o m\u00e1s: cargo 0 y las horas vuelven al consumo del mes. Faltan menos de 24 h y 2 h o m\u00e1s: cargo del 50 % del costoSala y las horas NO se devuelven. Faltan menos de 2 h o ya empez\u00f3: 409 RN-08 y no cambia nada.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva cancelada con el cargo que corresponda",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La reserva con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RN-08": {
+                    "description": "RN-08",
+                    "value": {
+                      "error": "No se puede cancelar: faltan menos de 2 horas para el inicio o la reserva ya empez\u00f3",
+                      "codigo": "RN-08",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "RN-09": {
+                    "description": "RN-09",
+                    "value": {
+                      "error": "No se puede confirmar una reserva en estado CANCELLED",
+                      "codigo": "RN-09",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/planes": {
+      "get": {
+        "tags": [
+          "Planes"
+        ],
+        "summary": "Listar los planes",
+        "description": "Devuelve el listado de los planes.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "listar_4",
+        "responses": {
+          "200": {
+            "description": "Lista de los planes",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Planes"
+        ],
+        "summary": "Crear el plan",
+        "description": "Crea el plan. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "crear_4",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "El plan creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un plan con el nombre 'B\u00e1sico'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/miembros": {
+      "get": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Listar miembros",
+        "description": "Lista los miembros. Filtros opcionales: nombre (b\u00fasqueda parcial sin distinguir may\u00fasculas) y estado.\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "listar_5",
+        "parameters": [
+          {
+            "name": "nombre",
+            "in": "query",
+            "description": "Parte del nombre completo (opcional)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "g\u00f3mez"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "description": "Estado del miembro (opcional)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "SUSPENDED"
+              ]
+            },
+            "example": "SUSPENDED"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de miembros",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MiembroResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Registrar un miembro",
+        "description": "Registra el miembro en estado ACTIVE junto con su cuenta de usuario (rol MEMBER, contrase\u00f1a con BCrypt). Documento, email y usuario son \u00fanicos (409 RN-11).\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiembroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Miembro y cuenta creados",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiembroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El plan con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un miembro con el email 'ana.gomez@example.com'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipamientos": {
+      "get": {
+        "tags": [
+          "Equipamientos"
+        ],
+        "summary": "Listar los equipamientos",
+        "description": "Devuelve el listado de los equipamientos.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "listar_6",
+        "responses": {
+          "200": {
+            "description": "Lista de los equipamientos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquipamientoResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Equipamientos"
+        ],
+        "summary": "Crear el equipamiento",
+        "description": "Crea el equipamiento. Si hay nombre repetido responde 409 RN-11.\n\n**Roles:** ADMIN.",
+        "operationId": "crear_5",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipamientoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "El equipamiento creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipamientoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El nombre es obligatorio",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Ya existe un equipamiento con el nombre 'Proyector'",
+                  "codigo": "RN-11",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/miembros/{id}/suspender": {
+      "patch": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Suspender un miembro",
+        "description": "Cambia el estado del miembro a SUSPENDED; un miembro suspendido no puede reservar (RN-05).\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "suspender",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Miembro suspendido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiembroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El miembro con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/miembros/{id}/activar": {
+      "patch": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Activar un miembro",
+        "description": "Cambia el estado del miembro a ACTIVE.\n\n**Roles:** ADMIN, RECEPTIONIST.",
+        "operationId": "activar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Miembro activado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiembroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El miembro con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}": {
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Obtener una reserva",
+        "description": "Devuelve la reserva con sus costos y servicios.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "obtener_6",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La reserva con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/miembros/{id}/consumo": {
+      "get": {
+        "tags": [
+          "Miembros"
+        ],
+        "summary": "Consumo mensual de un miembro",
+        "description": "Horas incluidas del plan, horas consumidas y en exceso, totales cobrados por salas y servicios, cargos por cancelaci\u00f3n y cantidad de reservas del mes, con las mismas reglas del costo (RN-07). Las canceladas con cargo siguen contando sus horas.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo su propio consumo).",
+        "operationId": "consumo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id del miembro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "description": "Mes en formato yyyy-MM",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "example": "2030-06"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consumo del mes",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'mes' tiene un valor inv\u00e1lido: '2030-13'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El miembro con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/disponibilidad": {
+      "get": {
+        "tags": [
+          "Disponibilidad"
+        ],
+        "summary": "Buscar salas disponibles",
+        "description": "Devuelve las salas ACTIVAS de la sede libres en [horaInicio, horaFin) de esa fecha: sin reservas PENDING o CONFIRMED que se crucen (una que termina justo cuando empieza la otra no cuenta). Filtros opcionales: capacidad m\u00ednima y equipamientos (la sala debe tener TODOS).\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.",
+        "operationId": "buscar",
+        "parameters": [
+          {
+            "name": "sedeId",
+            "in": "query",
+            "description": "Id de la sede",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "description": "Fecha (yyyy-MM-dd)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2030-06-04"
+          },
+          {
+            "name": "horaInicio",
+            "in": "query",
+            "description": "Hora de inicio (HH:mm)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10:00"
+          },
+          {
+            "name": "horaFin",
+            "in": "query",
+            "description": "Hora de fin (HH:mm), posterior a horaInicio",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12:00"
+          },
+          {
+            "name": "capacidadMinima",
+            "in": "query",
+            "description": "Capacidad m\u00ednima (opcional)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 4
+          },
+          {
+            "name": "equipamientoIds",
+            "in": "query",
+            "description": "Ids de equipamientos requeridos, separados por coma (opcional)",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "example": "1,3"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Salas disponibles (puede ser una lista vac\u00eda)",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "La sede con id 99 no existe",
+                  "codigo": "NO_ENCONTRADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservas/{id}/servicios/{servicioId}": {
+      "delete": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Quitar un servicio de la reserva",
+        "description": "Quita el servicio y recalcula costoServicios y costoTotal. Solo mientras la reserva est\u00e1 PENDING (409 RN-10). Responde la reserva actualizada.\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).",
+        "operationId": "quitarServicio",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la reserva",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "servicioId",
+            "in": "path",
+            "description": "Id del servicio adicional a quitar",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva actualizada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes o con formato inv\u00e1lido (cuerpo, JSON mal formado o par\u00e1metros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "El par\u00e1metro 'id' tiene un valor inv\u00e1lido: 'abc'",
+                  "codigo": "VALIDACION",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token JWT o no es v\u00e1lido (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Se requiere un token JWT v\u00e1lido",
+                  "codigo": "NO_AUTENTICADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite esta operaci\u00f3n (se aplicar\u00e1 en la fase de seguridad)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "No tienes permiso para realizar esta operaci\u00f3n",
+                  "codigo": "ACCESO_DENEGADO",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "reserva": {
+                    "description": "reserva",
+                    "value": {
+                      "error": "La reserva con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  },
+                  "servicio": {
+                    "description": "servicio",
+                    "value": {
+                      "error": "El servicio adicional con id 99 no existe",
+                      "codigo": "NO_ENCONTRADO",
+                      "timestamp": "2030-06-03T13:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Se viola una regla de negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Solo se pueden agregar servicios mientras la reserva est\u00e1 PENDING (est\u00e1 CONFIRMED)",
+                  "codigo": "RN-10",
+                  "timestamp": "2030-06-03T13:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ServicioAdicionalRequest": {
+        "type": "object",
+        "description": "Datos para crear o actualizar un servicio adicional",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre \u00fanico del servicio (RN-11)",
+            "example": "Almuerzo",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "precioUnitario": {
+            "type": "number",
+            "description": "Precio unitario vigente",
+            "example": 18000.0,
+            "exclusiveMinimum": 0,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "nombre",
+          "precioUnitario"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Cuerpo \u00fanico de todas las respuestas de error",
+        "example": {
+          "error": "La sala ya est\u00e1 reservada en ese horario",
+          "codigo": "RN-01",
+          "timestamp": "2030-06-03T13:00:00Z"
+        },
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Mensaje legible en espa\u00f1ol",
+            "example": "La sala ya est\u00e1 reservada en ese horario"
+          },
+          "codigo": {
+            "type": "string",
+            "description": "Regla violada (RN-01 a RN-12) o tipo de error (VALIDACION, NO_ENCONTRADO, ERROR_INTERNO...)",
+            "example": "RN-01"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error en UTC, formato ISO-8601",
+            "example": "2030-06-03T13:00:00Z"
+          }
+        }
+      },
+      "ServicioAdicionalResponse": {
+        "type": "object",
+        "description": "Servicio adicional que se puede agregar a una reserva",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del servicio",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Caf\u00e9"
+          },
+          "precioUnitario": {
+            "type": "number",
+            "description": "Precio unitario vigente",
+            "example": 5000.0
+          }
+        }
+      },
+      "SedeRequest": {
+        "type": "object",
+        "description": "Datos para crear o actualizar una sede",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre de la sede",
+            "example": "CoWorkHub Sur",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "ciudad": {
+            "type": "string",
+            "description": "Ciudad",
+            "example": "Cali",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Direcci\u00f3n",
+            "example": "Calle 5 # 38-25",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "horaApertura": {
+            "type": "string",
+            "description": "Hora de apertura (HH:mm)",
+            "example": "07:00"
+          },
+          "horaCierre": {
+            "type": "string",
+            "description": "Hora de cierre (HH:mm)",
+            "example": "21:00"
+          }
+        },
+        "required": [
+          "ciudad",
+          "direccion",
+          "horaApertura",
+          "horaCierre",
+          "nombre"
+        ]
+      },
+      "SedeResponse": {
+        "type": "object",
+        "description": "Sede de coworking",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sede",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "CoWorkHub Centro"
+          },
+          "ciudad": {
+            "type": "string",
+            "description": "Ciudad",
+            "example": "Bogot\u00e1"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Direcci\u00f3n",
+            "example": "Carrera 7 # 32-16"
+          },
+          "horaApertura": {
+            "type": "string",
+            "description": "Hora de apertura",
+            "example": "07:00:00"
+          },
+          "horaCierre": {
+            "type": "string",
+            "description": "Hora de cierre",
+            "example": "21:00:00"
+          }
+        }
+      },
+      "SalaRequest": {
+        "type": "object",
+        "description": "Datos para crear o actualizar una sala",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre, \u00fanico dentro de su sede (RN-11)",
+            "example": "Sala Caribe",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo de sala",
+            "enum": [
+              "MEETING_ROOM",
+              "PRIVATE_OFFICE",
+              "DESK"
+            ],
+            "example": "MEETING_ROOM"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Capacidad m\u00e1xima de asistentes",
+            "example": 6,
+            "exclusiveMinimum": 0,
+            "minimum": 1
+          },
+          "tarifaHora": {
+            "type": "number",
+            "description": "Tarifa por hora",
+            "example": 40000.0,
+            "exclusiveMinimum": 0,
+            "minimum": 0
+          },
+          "activa": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Si la sala est\u00e1 activa. Opcional: al crear es true por defecto y al actualizar conserva su valor",
+            "example": true
+          },
+          "sedeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sede a la que pertenece",
+            "example": 1
+          },
+          "equipamientoIds": {
+            "type": "array",
+            "description": "Ids de los equipamientos de la sala (opcional)",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "capacidad",
+          "nombre",
+          "sedeId",
+          "tarifaHora",
+          "tipo"
+        ]
+      },
+      "EquipamientoResponse": {
+        "type": "object",
+        "description": "Equipamiento que puede tener una sala",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del equipamiento",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Proyector"
+          }
+        }
+      },
+      "SalaResponse": {
+        "type": "object",
+        "description": "Sala con su sede y su equipamiento",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sala",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Sala Andes"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo de sala",
+            "enum": [
+              "MEETING_ROOM",
+              "PRIVATE_OFFICE",
+              "DESK"
+            ],
+            "example": "MEETING_ROOM"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Capacidad m\u00e1xima",
+            "example": 10
+          },
+          "tarifaHora": {
+            "type": "number",
+            "description": "Tarifa por hora",
+            "example": 50000.0
+          },
+          "activa": {
+            "type": "boolean",
+            "description": "Si la sala est\u00e1 activa",
+            "example": true
+          },
+          "sedeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sede",
+            "example": 1
+          },
+          "sedeNombre": {
+            "type": "string",
+            "description": "Nombre de la sede",
+            "example": "CoWorkHub Centro"
+          },
+          "equipamientos": {
+            "type": "array",
+            "description": "Equipamiento de la sala",
+            "items": {
+              "$ref": "#/components/schemas/EquipamientoResponse"
+            }
+          }
+        }
+      },
+      "PlanRequest": {
+        "type": "object",
+        "description": "Datos para crear o actualizar un plan de membres\u00eda",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre \u00fanico del plan (RN-11)",
+            "example": "Estudiante",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "horasIncluidasMes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Horas gratis por mes",
+            "example": 20,
+            "minimum": 0
+          },
+          "descuentoExcedente": {
+            "type": "number",
+            "description": "Descuento sobre las horas en exceso, porcentaje de 0 a 100 (15.00 = 15 %)",
+            "example": 15.0,
+            "maximum": 100,
+            "minimum": 0
+          },
+          "maxReservasActivas": {
+            "type": "integer",
+            "format": "int32",
+            "description": "M\u00e1ximo de reservas activas futuras (RN-06)",
+            "example": 3,
+            "exclusiveMinimum": 0,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "descuentoExcedente",
+          "horasIncluidasMes",
+          "maxReservasActivas",
+          "nombre"
+        ]
+      },
+      "PlanResponse": {
+        "type": "object",
+        "description": "Plan de membres\u00eda",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del plan",
+            "example": 2
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Profesional"
+          },
+          "horasIncluidasMes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Horas gratis por mes",
+            "example": 40
+          },
+          "descuentoExcedente": {
+            "type": "number",
+            "description": "Descuento sobre horas en exceso, porcentaje 0-100",
+            "example": 10.0
+          },
+          "maxReservasActivas": {
+            "type": "integer",
+            "format": "int32",
+            "description": "M\u00e1ximo de reservas activas futuras",
+            "example": 5
+          }
+        }
+      },
+      "MiembroUpdateRequest": {
+        "type": "object",
+        "description": "Actualizaci\u00f3n de un miembro: solo nombre, email y plan",
+        "properties": {
+          "nombreCompleto": {
+            "type": "string",
+            "description": "Nombre completo",
+            "example": "Marta Luc\u00eda D\u00edaz",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Email, \u00fanico (RN-11)",
+            "example": "marta.lucia@example.com",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "planId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del nuevo plan",
+            "example": 3
+          }
+        },
+        "required": [
+          "email",
+          "nombreCompleto",
+          "planId"
+        ]
+      },
+      "MiembroResponse": {
+        "type": "object",
+        "description": "Miembro con su plan; nunca incluye la contrase\u00f1a",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del miembro",
+            "example": 1
+          },
+          "documento": {
+            "type": "string",
+            "description": "Documento de identidad",
+            "example": "1012345678"
+          },
+          "nombreCompleto": {
+            "type": "string",
+            "description": "Nombre completo",
+            "example": "Ana G\u00f3mez"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "ana.gomez@example.com"
+          },
+          "estado": {
+            "type": "string",
+            "description": "Estado del miembro",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ],
+            "example": "ACTIVE"
+          },
+          "planId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del plan",
+            "example": 2
+          },
+          "planNombre": {
+            "type": "string",
+            "description": "Nombre del plan",
+            "example": "Profesional"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Usuario de su cuenta; null si el miembro no tiene cuenta",
+            "example": "ana"
+          }
+        }
+      },
+      "EquipamientoRequest": {
+        "type": "object",
+        "description": "Datos para crear o actualizar un equipamiento",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre \u00fanico del equipamiento (RN-11)",
+            "example": "Televisor 55\"",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "nombre"
+        ]
+      },
+      "ReservaRequest": {
+        "type": "object",
+        "description": "Datos para crear una reserva (queda en estado PENDING)",
+        "properties": {
+          "salaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sala",
+            "example": 1
+          },
+          "miembroId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del miembro que reserva (un MEMBER solo podr\u00e1 usar el suyo)",
+            "example": 1
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Inicio (fecha y hora local)",
+            "example": "2030-06-04T10:00:00"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin, el mismo d\u00eda; duraci\u00f3n de 30 min a 8 h en m\u00faltiplos de 30 min (RN-02)",
+            "example": "2030-06-04T12:00:00"
+          },
+          "asistentes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "N\u00famero de asistentes, hasta la capacidad de la sala (RN-04)",
+            "example": 4,
+            "exclusiveMinimum": 0,
+            "minimum": 1
+          },
+          "servicios": {
+            "type": "array",
+            "description": "Servicios adicionales (opcional)",
+            "items": {
+              "$ref": "#/components/schemas/ServicioReservaRequest"
+            }
+          }
+        },
+        "required": [
+          "asistentes",
+          "fin",
+          "inicio",
+          "miembroId",
+          "salaId"
+        ]
+      },
+      "ServicioReservaRequest": {
+        "type": "object",
+        "description": "Servicio adicional y cantidad para una reserva",
+        "properties": {
+          "servicioId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del servicio adicional",
+            "example": 1
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Cantidad (si el servicio ya est\u00e1 en la reserva, se suma)",
+            "example": 3,
+            "exclusiveMinimum": 0,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "cantidad",
+          "servicioId"
+        ]
+      },
+      "ReservaResponse": {
+        "type": "object",
+        "description": "Reserva con sus costos (RN-07) y servicios",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la reserva",
+            "example": 16
+          },
+          "salaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id de la sala",
+            "example": 1
+          },
+          "salaNombre": {
+            "type": "string",
+            "description": "Nombre de la sala",
+            "example": "Sala Andes"
+          },
+          "miembroId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del miembro",
+            "example": 1
+          },
+          "miembroNombre": {
+            "type": "string",
+            "description": "Nombre del miembro",
+            "example": "Ana G\u00f3mez"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Inicio",
+            "example": "2030-06-04T10:00:00"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin",
+            "example": "2030-06-04T12:00:00"
+          },
+          "asistentes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Asistentes",
+            "example": 4
+          },
+          "estado": {
+            "type": "string",
+            "description": "Estado",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "example": "PENDING"
+          },
+          "costoSala": {
+            "type": "number",
+            "description": "Horas en exceso del plan x tarifa x (1 - descuento/100); las horas incluidas del mes son gratis",
+            "example": 40000.0
+          },
+          "costoServicios": {
+            "type": "number",
+            "description": "Suma de cantidad x precio aplicado de los servicios",
+            "example": 65000.0
+          },
+          "costoTotal": {
+            "type": "number",
+            "description": "costoSala + costoServicios",
+            "example": 105000.0
+          },
+          "cargoCancelacion": {
+            "type": "number",
+            "description": "Cargo por cancelaci\u00f3n: 0 con 24 h o m\u00e1s de anticipaci\u00f3n, 50 % del costoSala con menos de 24 h",
+            "example": 0.0
+          },
+          "servicios": {
+            "type": "array",
+            "description": "Servicios adicionales de la reserva",
+            "items": {
+              "$ref": "#/components/schemas/ReservaServicioResponse"
+            }
+          }
+        }
+      },
+      "ReservaServicioResponse": {
+        "type": "object",
+        "description": "Servicio adicional incluido en una reserva",
+        "properties": {
+          "servicioId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del servicio",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre del servicio",
+            "example": "Caf\u00e9"
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Cantidad",
+            "example": 3
+          },
+          "precioAplicado": {
+            "type": "number",
+            "description": "Precio unitario vigente al agregarlo; no cambia aunque cambie el precio del servicio",
+            "example": 5000.0
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "cantidad x precioAplicado",
+            "example": 15000.0
+          }
+        }
+      },
+      "MiembroRequest": {
+        "type": "object",
+        "description": "Registro de un miembro y su cuenta de usuario (rol MEMBER, contrase\u00f1a guardada con BCrypt)",
+        "properties": {
+          "documento": {
+            "type": "string",
+            "description": "Documento de identidad, \u00fanico (RN-11)",
+            "example": "1099999999",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "nombreCompleto": {
+            "type": "string",
+            "description": "Nombre completo",
+            "example": "Marta D\u00edaz",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Email, \u00fanico (RN-11)",
+            "example": "marta.diaz@example.com",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "planId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del plan de membres\u00eda",
+            "example": 2
+          },
+          "username": {
+            "type": "string",
+            "description": "Usuario para iniciar sesi\u00f3n, \u00fanico (RN-11)",
+            "example": "marta",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "description": "Contrase\u00f1a en texto plano; se guarda con BCrypt y nunca se devuelve",
+            "example": "marta123",
+            "minLength": 1,
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "documento",
+          "email",
+          "nombreCompleto",
+          "password",
+          "planId",
+          "username"
+        ]
+      },
+      "ConsumoResponse": {
+        "type": "object",
+        "description": "Consumo mensual de un miembro (RF-07)",
+        "properties": {
+          "miembroId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del miembro",
+            "example": 2
+          },
+          "mes": {
+            "type": "string",
+            "description": "Mes consultado (yyyy-MM)",
+            "example": "2030-06"
+          },
+          "horasIncluidas": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Horas incluidas por mes en el plan",
+            "example": 0
+          },
+          "horasConsumidas": {
+            "type": "number",
+            "description": "Horas de reservas PENDING, CONFIRMED o COMPLETED del mes, m\u00e1s las canceladas con cargo",
+            "example": 4.5
+          },
+          "horasExceso": {
+            "type": "number",
+            "description": "Horas consumidas por encima de las incluidas",
+            "example": 4.5
+          },
+          "totalSalas": {
+            "type": "number",
+            "description": "Suma del costoSala de las reservas no canceladas del mes",
+            "example": 175000.0
+          },
+          "totalServicios": {
+            "type": "number",
+            "description": "Suma del costoServicios de las reservas no canceladas del mes",
+            "example": 0.0
+          },
+          "cargosCancelacion": {
+            "type": "number",
+            "description": "Suma de los cargos de las reservas canceladas del mes",
+            "example": 15000.0
+          },
+          "cantidadReservas": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Reservas del mes que cuentan para el consumo",
+            "example": 3
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token JWT obtenido al iniciar sesi\u00f3n (fase de seguridad)",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
