@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -28,6 +29,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.coworkhub.business.exception.RecursoNoEncontradoException;
 import com.coworkhub.business.exception.ReglaNegocioException;
+import com.coworkhub.business.exception.SolicitudInvalidaException;
 import com.coworkhub.presentation.dto.ErrorResponse;
 
 /**
@@ -62,6 +64,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(ReglaNegocioException.class)
 	public ResponseEntity<Object> reglaNegocio(ReglaNegocioException ex) {
 		return responder(HttpStatus.CONFLICT, ex.getMessage(), ex.getCodigo());
+	}
+
+	@ExceptionHandler(SolicitudInvalidaException.class)
+	public ResponseEntity<Object> solicitudInvalida(SolicitudInvalidaException ex) {
+		return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), VALIDACION);
+	}
+
+	/**
+	 * El unico lock pesimista es el de la sala al crear una reserva (RN-01). Si la espera se agota u ocurre un
+	 * interbloqueo, otra solicitud esta reservando esa sala: 409 RN-01, nunca 500.
+	 */
+	@ExceptionHandler({ PessimisticLockingFailureException.class, jakarta.persistence.PessimisticLockException.class,
+			jakarta.persistence.LockTimeoutException.class })
+	public ResponseEntity<Object> bloqueo(Exception ex) {
+		log.warn("Conflicto de bloqueo al reservar", ex);
+		return responder(HttpStatus.CONFLICT,
+				"La sala está siendo reservada por otra solicitud en este momento; intenta de nuevo",
+				ReglaNegocioException.RN_01_TRASLAPE);
 	}
 
 	/** Red de seguridad si la base de datos rechaza algo que el servicio no detecto (p. ej. carrera de duplicados). */

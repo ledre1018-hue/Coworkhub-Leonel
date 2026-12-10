@@ -19,6 +19,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.ColumnDefault;
+
 @Entity
 @Table(name = "bookings")
 public class Booking {
@@ -41,16 +43,24 @@ public class Booking {
 	private BookingStatus status;
 
 	@Column(nullable = false, precision = 12, scale = 2)
-	private BigDecimal roomCost = BigDecimal.ZERO;
+	private BigDecimal roomCost = new BigDecimal("0.00");
 
 	@Column(nullable = false, precision = 12, scale = 2)
-	private BigDecimal servicesCost = BigDecimal.ZERO;
+	private BigDecimal servicesCost = new BigDecimal("0.00");
 
 	@Column(nullable = false, precision = 12, scale = 2)
-	private BigDecimal totalCost = BigDecimal.ZERO;
+	private BigDecimal totalCost = new BigDecimal("0.00");
 
 	@Column(nullable = false, precision = 12, scale = 2)
-	private BigDecimal cancellationFee = BigDecimal.ZERO;
+	private BigDecimal cancellationFee = new BigDecimal("0.00");
+
+	/**
+	 * true si se cancelo con cargo (faltaban menos de 24 h): sus horas NO se devuelven al consumo del mes.
+	 * Con DEFAULT false en la columna para que los INSERT de import.sql no necesiten mencionarla.
+	 */
+	@ColumnDefault("false")
+	@Column(nullable = false)
+	private boolean lateCancellation;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "room_id", nullable = false)
@@ -143,6 +153,14 @@ public class Booking {
 
 	public void setCancellationFee(BigDecimal cancellationFee) {
 		this.cancellationFee = cancellationFee;
+	}
+
+	public boolean isLateCancellation() {
+		return lateCancellation;
+	}
+
+	public void setLateCancellation(boolean lateCancellation) {
+		this.lateCancellation = lateCancellation;
 	}
 
 	public Room getRoom() {
