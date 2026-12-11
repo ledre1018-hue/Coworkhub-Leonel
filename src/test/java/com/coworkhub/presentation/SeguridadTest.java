@@ -65,7 +65,7 @@ class SeguridadTest {
 
 	@Test
 	void loginCorrectoDevuelveTokenBearer() throws Exception {
-		login("admin", "admin123").andExpect(status().isOk())
+		login("leonel", "leo1018").andExpect(status().isOk())
 			.andExpect(jsonPath("$.token", not(emptyString())))
 			.andExpect(jsonPath("$.tipo").value("Bearer"))
 			.andExpect(jsonPath("$.expiraEn").value(3600));
@@ -86,6 +86,7 @@ class SeguridadTest {
 			.andExpect(jsonPath("$.miembroId").value(1));
 		mvc.perform(get("/auth/perfil").with(bearer(AuthTestHelper.token(mvc, ADMIN))))
 			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.usuario").value("leonel"))
 			.andExpect(jsonPath("$.rol").value("ADMIN"))
 			.andExpect(jsonPath("$.miembroId").value(nullValue()));
 	}
@@ -219,10 +220,10 @@ class SeguridadTest {
 
 	@Test
 	void adminPuedeConsultarTodo() throws Exception {
-		String admin = AuthTestHelper.token(mvc, ADMIN);
-		mvc.perform(get("/api/sedes").with(bearer(admin))).andExpect(status().isOk());
-		mvc.perform(get("/api/reservas/2").with(bearer(admin))).andExpect(status().isOk());
-		mvc.perform(get("/api/reservas").param("estado", "PENDING").with(bearer(admin))).andExpect(status().isOk());
+		String leonel = AuthTestHelper.token(mvc, ADMIN);
+		mvc.perform(get("/api/sedes").with(bearer(leonel))).andExpect(status().isOk());
+		mvc.perform(get("/api/reservas/2").with(bearer(leonel))).andExpect(status().isOk());
+		mvc.perform(get("/api/reservas").param("estado", "PENDING").with(bearer(leonel))).andExpect(status().isOk());
 	}
 
 	// ---------------------------------------------------------------- utilidades

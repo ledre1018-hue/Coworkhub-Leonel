@@ -13,7 +13,7 @@ import com.jayway.jsonpath.JsonPath;
 /** Obtiene tokens reales con POST /auth/login y los agrega a las peticiones de MockMvc. */
 public final class AuthTestHelper {
 
-	public static final String ADMIN = "admin";
+	public static final String ADMIN = "leonel";
 	public static final String RECEPCION = "recepcion";
 	public static final String ANA = "ana";
 	public static final String LUIS = "luis";
@@ -21,10 +21,10 @@ public final class AuthTestHelper {
 	private AuthTestHelper() {
 	}
 
-	/** Token de uno de los usuarios de import.sql (admin, recepcion, ana, luis). */
+	/** Token de uno de los usuarios de import.sql (leonel, recepcion, ana, luis). */
 	public static String token(MockMvc mvc, String usuario) throws Exception {
 		String clave = switch (usuario) {
-			case ADMIN -> "admin123";
+			case ADMIN -> "leo1018";
 			case RECEPCION -> "recep123";
 			case ANA -> "ana123";
 			case LUIS -> "luis123";

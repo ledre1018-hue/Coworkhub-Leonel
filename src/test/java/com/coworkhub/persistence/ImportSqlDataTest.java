@@ -84,9 +84,9 @@ class ImportSqlDataTest {
 
 	@Test
 	void lasClavesDeLosCuatroUsuariosSonBCryptYCoinciden() {
-		Map<String, Role> roles = Map.of("admin", Role.ADMIN, "recepcion", Role.RECEPTIONIST, "ana", Role.MEMBER,
+		Map<String, Role> roles = Map.of("leonel", Role.ADMIN, "recepcion", Role.RECEPTIONIST, "ana", Role.MEMBER,
 				"luis", Role.MEMBER);
-		Map<String, String> claves = Map.of("admin", "admin123", "recepcion", "recep123", "ana", "ana123", "luis",
+		Map<String, String> claves = Map.of("leonel", "leo1018", "recepcion", "recep123", "ana", "ana123", "luis",
 				"luis123");
 		claves.forEach((username, clave) -> {
 			UserAccount user = users.findByUsername(username).orElseThrow();

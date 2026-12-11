@@ -151,13 +151,13 @@ echo "CoWorkHub - escenarios de aceptacion"
 echo "API: $BASE    Fecha y hora local: $(date '+%Y-%m-%d %H:%M:%S %Z')"
 echo
 
-TOKEN_ADMIN=$(login admin admin123)
+TOKEN_ADMIN=$(login leonel leo1018)
 TOKEN_RECEPCION=$(login recepcion recep123)
 TOKEN_ANA=$(login ana ana123)
 TOKEN_LUIS=$(login luis luis123)
 [ -n "$TOKEN_ADMIN" ] && [ -n "$TOKEN_RECEPCION" ] && [ -n "$TOKEN_ANA" ] && [ -n "$TOKEN_LUIS" ] || exit 2
 trap limpiar EXIT
-echo "Login correcto: admin (ADMIN), recepcion (RECEPTIONIST), ana y luis (MEMBER)"
+echo "Login correcto: leonel (ADMIN), recepcion (RECEPTIONIST), ana y luis (MEMBER)"
 echo
 
 DIA8=$(date -d '+8 days' +%F)

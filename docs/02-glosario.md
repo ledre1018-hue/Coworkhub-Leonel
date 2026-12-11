@@ -18,7 +18,7 @@ JPA y la tabla en inglés, y los DTO de la API en español.
 | **Máximo de reservas activas** | `maxActiveBookings` · `maxReservasActivas` | Cuántas reservas futuras `PENDING` o `CONFIRMED` puede tener a la vez un miembro (RN-06). |
 | **Miembro** | `Member` / `members` · `/api/miembros` | Cliente del coworking, con documento y email únicos, nombre completo, **estado** y plan. Puede tener una **cuenta de usuario** (rol `MEMBER`) para entrar a la aplicación. |
 | **Estado del miembro** | `MemberStatus` | `ACTIVE` (puede reservar) o `SUSPENDED` (no puede crear reservas, RN-05). |
-| **Cuenta de usuario** | `UserAccount` / `user_accounts` | Credenciales de acceso: usuario único, contraseña cifrada con BCrypt y **rol**. Las del personal (admin, recepción) no están ligadas a un miembro. |
+| **Cuenta de usuario** | `UserAccount` / `user_accounts` | Credenciales de acceso: usuario único, contraseña cifrada con BCrypt y **rol**. Las del personal (`leonel` y `recepcion`) no están ligadas a un miembro. |
 | **Rol** | `Role` | `ADMIN`, `RECEPTIONIST` o `MEMBER`. Determina qué operaciones están permitidas (RN-13). |
 | **Reserva** | `Booking` / `bookings` · `/api/reservas` | Uso de una sala por un miembro en un intervalo `[inicio, fin)` del mismo día, con número de **asistentes**, **estado** y sus costos (`costoSala`, `costoServicios`, `costoTotal`, `cargoCancelacion`). |
 | **Estado de la reserva** | `BookingStatus` | `PENDING` (creada), `CONFIRMED` (confirmada por el personal), `COMPLETED` (atendida) o `CANCELLED` (cancelada). Transiciones válidas: PENDING→CONFIRMED→COMPLETED y PENDING/CONFIRMED→CANCELLED (RN-09). |

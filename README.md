@@ -13,6 +13,98 @@ Incluye:
 - Persistencia en **MySQL**.
 - Un **frontend web** en HTML, CSS y JavaScript que se sirve desde la misma aplicación.
 
+## Inicio rápido
+
+Para probar el proyecto en pocos minutos (solo necesitas Git, Docker y JDK 21):
+
+1. **Clona el repositorio:**
+
+   ```bash
+   git clone https://github.com/ledre1018-hue/Coworkhub-Leonel.git
+   cd Coworkhub-Leonel
+   ```
+
+2. **Levanta MySQL con Docker** (puerto 3309; base, usuario y contraseña `coworkhub`):
+
+   ```bash
+   docker run -d --name coworkhub-mysql \
+     -p 3309:3306 \
+     -e MYSQL_DATABASE=coworkhub \
+     -e MYSQL_USER=coworkhub \
+     -e MYSQL_PASSWORD=coworkhub \
+     -e MYSQL_ROOT_PASSWORD=cambia-esta-clave \
+     mysql:8.4
+   ```
+
+   Espera unos segundos a que MySQL termine de iniciar antes del paso 4.
+
+3. **Ten JDK 21.** Comprueba la versión con `java -version`. Si en el `PATH` hay otra versión, apunta `JAVA_HOME`
+   al JDK 21:
+
+   ```bash
+   export JAVA_HOME=$HOME/jdk-21; export PATH=$JAVA_HOME/bin:$PATH
+   ```
+
+4. **Arranca la aplicación** (la primera vez Maven descarga las dependencias):
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+5. **Abre en el navegador:**
+   - Frontend: **http://localhost:8080/**
+   - Swagger UI: **http://localhost:8080/doc/swagger-ui.html**
+
+**No hay que crear tablas ni cargar datos a mano.** En cada arranque, Hibernate crea el esquema a partir de las
+entidades (`spring.jpa.hibernate.ddl-auto=create`) y ejecuta `src/main/resources/import.sql` con los datos de
+prueba. Por eso cada reinicio deja la base en su estado inicial.
+
+## Usuarios de prueba
+
+> **Usa estas credenciales para entrar.** Las carga `import.sql`, con las contraseñas cifradas con BCrypt.
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `leonel` | `leo1018` | ADMIN |
+| `recepcion` | `recep123` | RECEPTIONIST |
+| `ana` | `ana123` | MEMBER (Ana Gómez) |
+| `luis` | `luis123` | MEMBER (Luis Pérez) |
+
+- **En el frontend:** abre http://localhost:8080/, escribe el usuario y la contraseña en el formulario y pulsa
+  **Ingresar**. La aplicación muestra solo las secciones del rol de ese usuario.
+- **En Swagger:** ejecuta `POST /auth/login` con `{"username": "leonel", "password": "leo1018"}` (u otro usuario),
+  copia el `token` de la respuesta, pulsa el botón **Authorize** y pega el token. Desde ahí, todas las peticiones
+  de Swagger lo envían como `Authorization: Bearer <token>`.
+
+## Ver la base de datos (opcional)
+
+Para mirar las tablas con DBeaver, MySQL Workbench o cualquier cliente MySQL, usa estos datos de conexión:
+
+| Dato | Valor |
+|---|---|
+| Host | `localhost` |
+| Puerto | `3309` |
+| Base de datos | `coworkhub` |
+| Usuario | `coworkhub` |
+| Contraseña | `coworkhub` |
+
+- **Error "Public Key Retrieval is not allowed" en DBeaver:** pon la propiedad del driver
+  `allowPublicKeyRetrieval=true`.
+- **Tablas:** `locations`, `rooms`, `equipment`, `room_equipment`, `additional_services`, `membership_plans`,
+  `user_accounts`, `members`, `bookings` y `booking_items`. El modelo completo está en
+  [`docs/03-modelo-er.md`](docs/03-modelo-er.md).
+- **Ciclo de los datos:** el esquema y los datos se recrean en cada arranque de la aplicación.
+
+## Problemas frecuentes
+
+| Problema | Síntoma | Solución |
+|---|---|---|
+| **El puerto 8080 está ocupado** | La app no arranca: `java.net.BindException` con *"Address already in use"* (en español, *"La dirección ya se está usando"*) | Usa otro puerto con `SERVER_PORT=8082 ./mvnw spring-boot:run` y abre http://localhost:8082/ y http://localhost:8082/doc/swagger-ui.html |
+| **MySQL está apagado** | La app falla al arrancar con un error de conexión JDBC (*"Communications link failure"*) | Enciende el contenedor con `docker start coworkhub-mysql` (comprueba con `docker ps`) y vuelve a arrancar la app |
+| **Versión de Java incorrecta** | `./mvnw` falla al compilar (por ejemplo, *"release version 21 not supported"*) | El proyecto necesita **JDK 21**: instálalo y ejecuta `export JAVA_HOME=<ruta del JDK 21>; export PATH=$JAVA_HOME/bin:$PATH` |
+| **El puerto 3309 está ocupado** | `docker run` falla con *"port is already allocated"* | Publica MySQL en otro puerto (por ejemplo `-p 3310:3306` en el `docker run`) y arranca la app con `DB_URL='jdbc:mysql://localhost:3310/coworkhub?connectionTimeZone=LOCAL&forceConnectionTimeZoneToSession=true'` |
+| **Ya existe el contenedor `coworkhub-mysql`** | `docker run` dice que el nombre ya está en uso | No lo crees otra vez: enciéndelo con `docker start coworkhub-mysql` |
+
 ## Integrantes
 
 Proyecto individual.
@@ -128,18 +220,7 @@ de construcción. Con el backend en marcha, abre:
   `SERVER_PORT=8082`.
 
 El login guarda el token en `sessionStorage` y la aplicación (`app.html`) muestra solo las secciones del rol del
-usuario.
-
-## Usuarios de prueba
-
-Los carga `import.sql`, con las contraseñas cifradas con BCrypt.
-
-| Usuario | Contraseña | Rol | Miembro vinculado |
-|---|---|---|---|
-| `admin` | `admin123` | ADMIN | — |
-| `recepcion` | `recep123` | RECEPTIONIST | — |
-| `ana` | `ana123` | MEMBER | Ana Gómez (id 1, plan Profesional) |
-| `luis` | `luis123` | MEMBER | Luis Pérez (id 2, plan Básico) |
+usuario. Los usuarios están en [Usuarios de prueba](#usuarios-de-prueba).
 
 ## Roles y permisos (RN-13)
 
@@ -329,23 +410,23 @@ Salida de `docs/escenarios.sh` contra la aplicación recién arrancada (guardada
 
 ```text
 CoWorkHub - escenarios de aceptacion
-API: http://localhost:8082    Fecha y hora local: 2026-12-10 19:34:45 -05
+API: http://localhost:8082    Fecha y hora local: 2026-12-10 20:00:50 -05
 
-Login correcto: admin (ADMIN), recepcion (RECEPTIONIST), ana y luis (MEMBER)
+Login correcto: leonel (ADMIN), recepcion (RECEPTIONIST), ana y luis (MEMBER)
 
 PASS  Escenario 1  - Reservar sala con 2 servicios                              HTTP 201, codigo -; sala 100000.00 + servicios 10500.00 = total 110500.00 (esperado 201)
 PASS  Escenario 2  - Traslape con otra reserva de la sala                       HTTP 409, codigo RN-01 (esperado 409 RN-01; base: reserva 4 de import.sql 09:00:00-10:00:00 del 2026-12-11)
 PASS  Escenario 3  - Reserva contigua (empieza cuando termina la otra)          HTTP 201, codigo - (esperado 201; 10:00:00-11:00:00 del 2026-12-11)
 PASS  Escenario 4  - Duracion de 45 min / fuera del horario de la sede          45 min: HTTP 409, codigo RN-02 (esperado 409 RN-02); 06:00-07:00: HTTP 409, codigo RN-03 (esperado 409 RN-03)
 PASS  Escenario 5  - Cancelar con mas de 24 h (inicio en ~30 h)                 HTTP 200, codigo -; cargoCancelacion 0.00 (esperado 200 con cargo 0; inicio 2026-12-12T07:00:00)
-PASS  Escenario 6  - Cancelar con 5 h (menos de 24 h): cargo del 50 %           HTTP 200, codigo -; costoSala 50000.00, cargoCancelacion 25000.00 (esperado 200 con 25000.00; faltaban ~11 h)
+PASS  Escenario 6  - Cancelar con 5 h (menos de 24 h): cargo del 50 %           HTTP 200, codigo -; costoSala 50000.00, cargoCancelacion 25000.00 (esperado 200 con 25000.00; faltaban ~10 h)
 PASS  Escenario 7  - Cancelar con menos de 2 h                                  HTTP 409, codigo RN-08 (esperado 409 RN-08; reserva 3 de import.sql (la sede esta cerrada en la proxima hora))
 PASS  Escenario 8  - Confirmar una reserva CANCELLED (reserva 14)               HTTP 409, codigo RN-09 (esperado 409 RN-09)
 PASS  Escenario 9  - Ana (MEMBER) pide la reserva 2 de Luis                     HTTP 403, codigo ACCESO_DENEGADO (esperado 403 ACCESO_DENEGADO)
 PASS  Escenario 10 - Sin token / con token alterado                             sin token: HTTP 401, codigo NO_AUTENTICADO; alterado: HTTP 401, codigo NO_AUTENTICADO (esperado 401 NO_AUTENTICADO)
 PASS  Escenario 11 - Eliminar la Sala Andes (tiene reservas futuras)            HTTP 409, codigo RN-12 (esperado 409 RN-12)
 PASS  Escenario 12 - Crear una sede sin nombre                                  HTTP 400, codigo VALIDACION (esperado 400 VALIDACION)
-PASS  Escenario 13 - Dos solicitudes simultaneas a la misma sala y hora         A: HTTP 201, codigo -; B: HTTP 409, codigo RN-01 (esperado un 201 y un 409 RN-01)
+PASS  Escenario 13 - Dos solicitudes simultaneas a la misma sala y hora         A: HTTP 409, codigo RN-01; B: HTTP 201, codigo - (esperado un 201 y un 409 RN-01)
 PASS  Escenario 14 - Listar miembros ?estado=SUSPENDED                          HTTP 200, codigo -; 1 miembro(s), 1 SUSPENDED (esperado 200 solo suspendidos)
 
 Resumen: 14/14 PASS, 0 FAIL

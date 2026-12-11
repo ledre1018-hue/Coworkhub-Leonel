@@ -42,8 +42,8 @@ INSERT INTO membership_plans (id, name, included_hours_per_month, overage_discou
 INSERT INTO membership_plans (id, name, included_hours_per_month, overage_discount, max_active_bookings) VALUES (2, 'Profesional', 40, 10.00, 5);
 INSERT INTO membership_plans (id, name, included_hours_per_month, overage_discount, max_active_bookings) VALUES (3, 'Empresarial', 100, 20.00, 10);
 
--- Usuarios (claves BCrypt de admin123, recep123, ana123, luis123)
-INSERT INTO user_accounts (id, username, password, role) VALUES (1, 'admin', '$2a$10$hyOzJhc7dMJHhQSJJNHvaeIJm6T8fXBerMqaXhTP9D3xdbKJ4nCQS', 'ADMIN');
+-- Usuarios (claves BCrypt de leo1018, recep123, ana123, luis123)
+INSERT INTO user_accounts (id, username, password, role) VALUES (1, 'leonel', '$2a$10$gt1mpKDl3GrTHpyuMF/DyeGIG7wI4n9MJ6B6ZzcUqmq2JON//PGIC', 'ADMIN');
 INSERT INTO user_accounts (id, username, password, role) VALUES (2, 'recepcion', '$2a$10$UtTEdeRv58bmUxa2Bbkxl.ylV6/ErcxDusmZFvhxMNA33MeEkJVqO', 'RECEPTIONIST');
 INSERT INTO user_accounts (id, username, password, role) VALUES (3, 'ana', '$2a$10$FlxD27keXL86oj5T7lgg4.ZYVZcE9vw24uMHGs959YKwVUELp2Tiu', 'MEMBER');
 INSERT INTO user_accounts (id, username, password, role) VALUES (4, 'luis', '$2a$10$6CZaMeY9AYiBjs0FIqIYQ.xv9WMsBedvwjjYrrcdJ1grnkN5nXomO', 'MEMBER');

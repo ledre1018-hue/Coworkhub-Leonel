@@ -79,7 +79,7 @@ suyas), ni listar reservas por sala o por estado.
 
 ```mermaid
 flowchart LR
-    admin([Administrador<br/>ADMIN])
+    administrador([Administrador<br/>ADMIN])
     recep([Recepcionista<br/>RECEPTIONIST])
     miembro([Miembro<br/>MEMBER])
     sistema([Sistema])
@@ -103,8 +103,8 @@ flowchart LR
         lock(Bloquear la sala ante reservas simultáneas)
     end
 
-    admin --- catGest
-    admin --- recep
+    administrador --- catGest
+    administrador --- recep
     recep --- miemGest
     recep --- resBuscar
     recep --- resCiclo
@@ -131,5 +131,5 @@ flowchart LR
     resServ -. incluye .-> costos
 ```
 
-En el diagrama, la línea `admin --- recep` indica que el administrador hereda todos los casos de uso del
+En el diagrama, la línea `administrador --- recep` indica que el administrador hereda todos los casos de uso del
 recepcionista. El miembro opera solo sobre sus propios datos: sus reservas, su `miembroId` y su consumo.

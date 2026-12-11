@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "f02ceb73-0978-5f4c-8615-1e3006920800",
 		"name": "CoWorkHub API",
-		"description": "Colección de pruebas de CoWorkHub (Postman v2.1, importable en Insomnia). Importa también docs/coworkhub.postman_environment.json (baseUrl = http://localhost:8082). Orden: 1) Autenticación, 2) Escenarios, 3) Ejemplos por recurso, 4) Limpieza. El token por defecto es el de admin (tokenAdmin); cada request indica el suyo.",
+		"description": "Colección de pruebas de CoWorkHub (Postman v2.1, importable en Insomnia). Importa también docs/coworkhub.postman_environment.json (baseUrl = http://localhost:8082). Orden: 1) Autenticación, 2) Escenarios, 3) Ejemplos por recurso, 4) Limpieza. El token por defecto es el de leonel, ADMIN (tokenAdmin); cada request indica el suyo.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -126,7 +126,7 @@
 			"name": "Autenticación",
 			"item": [
 				{
-					"name": "Login admin (ADMIN)",
+					"name": "Login leonel (ADMIN)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -154,7 +154,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+							"raw": "{\n  \"username\": \"leonel\",\n  \"password\": \"leo1018\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"

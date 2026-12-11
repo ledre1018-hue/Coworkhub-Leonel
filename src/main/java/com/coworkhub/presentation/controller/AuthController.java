@@ -51,7 +51,7 @@ public class AuthController {
 	public LoginResponse login(
 			@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Credenciales", required = true,
 					content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = LoginRequest.class), examples = {
-							@ExampleObject(name = "ADMIN", value = "{\"username\": \"admin\", \"password\": \"admin123\"}"),
+							@ExampleObject(name = "ADMIN", value = "{\"username\": \"leonel\", \"password\": \"leo1018\"}"),
 							@ExampleObject(name = "RECEPTIONIST", value = "{\"username\": \"recepcion\", \"password\": \"recep123\"}"),
 							@ExampleObject(name = "MEMBER (Ana)", value = "{\"username\": \"ana\", \"password\": \"ana123\"}"),
 							@ExampleObject(name = "MEMBER (Luis)", value = "{\"username\": \"luis\", \"password\": \"luis123\"}") }))
