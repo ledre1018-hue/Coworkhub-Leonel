@@ -210,7 +210,7 @@ Todos los errores usan el mismo cuerpo: `{"error": "mensaje", "codigo": "RN-01",
 ./mvnw clean verify
 ```
 
-Necesitan MySQL en marcha, porque las pruebas de integración usan la misma base. Resultado actual: **50 pruebas,
+Necesitan MySQL en marcha, porque las pruebas de integración usan la misma base. Resultado actual: **55 pruebas,
 0 fallos** (`BUILD SUCCESS`).
 
 | Clase | Pruebas | Qué cubre |
@@ -221,6 +221,7 @@ Necesitan MySQL en marcha, porque las pruebas de integración usan la misma base
 | `presentation/CatalogoYMiembrosApiTest` | 8 | Catálogos, miembros, validaciones, RN-11, RN-12 y escenarios 12 y 14 |
 | `presentation/ReservasEscenariosTest` | 10 | Escenarios 2, 3, 5, 6, 7, 8 y 11, disponibilidad y filtros |
 | `presentation/ReservasRelojFijoTest` | 4 | Escenarios 1 y 4, horas incluidas y exceso, precio aplicado (`Clock` fijo) |
+| `presentation/ReservasValidacionesTest` | 5 | RN-03 (anticipación mínima), RN-04 (sala inactiva y capacidad), RN-05 (miembro suspendido) y RN-06 (máximo de reservas del plan) |
 | `presentation/ReservaConcurrenciaTest` | 1 | Escenario 13 con dos hilos simultáneos |
 | `presentation/SeguridadTest` | 14 | Login, perfil, escenarios 9 y 10 y permisos por rol y por dueño |
 | `presentation/OpenApiDocsTest` | 3 | Swagger UI y grupos de OpenAPI |
@@ -350,7 +351,7 @@ PASS  Escenario 14 - Listar miembros ?estado=SUSPENDED                          
 Resumen: 14/14 PASS, 0 FAIL
 ```
 
-Resultado de `./mvnw clean verify`: **Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS**.
+Resultado de `./mvnw clean verify`: **Tests run: 55, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS**.
 
 Otras comprobaciones:
 
