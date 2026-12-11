@@ -1,4 +1,4 @@
-/* Mi consumo (RF-06), para MEMBER: GET /api/miembros/{id}/consumo?mes=yyyy-MM con selector de mes. */
+/* Mi consumo (RF-07), para MEMBER: GET /api/miembros/{id}/consumo?mes=yyyy-MM con selector de mes. */
 (function () {
 	'use strict';
 

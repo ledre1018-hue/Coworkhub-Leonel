@@ -1,0 +1,21 @@
+CoWorkHub - escenarios de aceptacion
+API: http://localhost:8082    Fecha y hora local: 2026-12-10 19:34:45 -05
+
+Login correcto: admin (ADMIN), recepcion (RECEPTIONIST), ana y luis (MEMBER)
+
+PASS  Escenario 1  - Reservar sala con 2 servicios                              HTTP 201, codigo -; sala 100000.00 + servicios 10500.00 = total 110500.00 (esperado 201)
+PASS  Escenario 2  - Traslape con otra reserva de la sala                       HTTP 409, codigo RN-01 (esperado 409 RN-01; base: reserva 4 de import.sql 09:00:00-10:00:00 del 2026-12-11)
+PASS  Escenario 3  - Reserva contigua (empieza cuando termina la otra)          HTTP 201, codigo - (esperado 201; 10:00:00-11:00:00 del 2026-12-11)
+PASS  Escenario 4  - Duracion de 45 min / fuera del horario de la sede          45 min: HTTP 409, codigo RN-02 (esperado 409 RN-02); 06:00-07:00: HTTP 409, codigo RN-03 (esperado 409 RN-03)
+PASS  Escenario 5  - Cancelar con mas de 24 h (inicio en ~30 h)                 HTTP 200, codigo -; cargoCancelacion 0.00 (esperado 200 con cargo 0; inicio 2026-12-12T07:00:00)
+PASS  Escenario 6  - Cancelar con 5 h (menos de 24 h): cargo del 50 %           HTTP 200, codigo -; costoSala 50000.00, cargoCancelacion 25000.00 (esperado 200 con 25000.00; faltaban ~11 h)
+PASS  Escenario 7  - Cancelar con menos de 2 h                                  HTTP 409, codigo RN-08 (esperado 409 RN-08; reserva 3 de import.sql (la sede esta cerrada en la proxima hora))
+PASS  Escenario 8  - Confirmar una reserva CANCELLED (reserva 14)               HTTP 409, codigo RN-09 (esperado 409 RN-09)
+PASS  Escenario 9  - Ana (MEMBER) pide la reserva 2 de Luis                     HTTP 403, codigo ACCESO_DENEGADO (esperado 403 ACCESO_DENEGADO)
+PASS  Escenario 10 - Sin token / con token alterado                             sin token: HTTP 401, codigo NO_AUTENTICADO; alterado: HTTP 401, codigo NO_AUTENTICADO (esperado 401 NO_AUTENTICADO)
+PASS  Escenario 11 - Eliminar la Sala Andes (tiene reservas futuras)            HTTP 409, codigo RN-12 (esperado 409 RN-12)
+PASS  Escenario 12 - Crear una sede sin nombre                                  HTTP 400, codigo VALIDACION (esperado 400 VALIDACION)
+PASS  Escenario 13 - Dos solicitudes simultaneas a la misma sala y hora         A: HTTP 201, codigo -; B: HTTP 409, codigo RN-01 (esperado un 201 y un 409 RN-01)
+PASS  Escenario 14 - Listar miembros ?estado=SUSPENDED                          HTTP 200, codigo -; 1 miembro(s), 1 SUSPENDED (esperado 200 solo suspendidos)
+
+Resumen: 14/14 PASS, 0 FAIL
