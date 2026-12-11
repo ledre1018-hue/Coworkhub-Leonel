@@ -1,6 +1,7 @@
 package com.coworkhub.persistence.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,5 +33,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 	List<Member> findByFullNameContainingIgnoreCaseAndStatus(String fullName, MemberStatus status);
 
 	long countByPlanId(Long planId);
+
+	/** Miembro vinculado a una cuenta (para el claim miembroId del JWT). */
+	Optional<Member> findByUserAccountUsername(String username);
 
 }

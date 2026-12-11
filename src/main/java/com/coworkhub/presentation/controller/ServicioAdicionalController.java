@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.coworkhub.business.service.ServicioAdicionalService;
+import com.coworkhub.config.security.Permisos;
 import com.coworkhub.presentation.doc.ApiDoc;
 import com.coworkhub.presentation.dto.ErrorResponse;
 import com.coworkhub.presentation.dto.ServicioAdicionalRequest;
@@ -76,6 +78,7 @@ public class ServicioAdicionalController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN11_SERVICIO))) })
+	@PreAuthorize(Permisos.ADMIN)
 	@PostMapping
 	public ResponseEntity<ServicioAdicionalResponse> crear(@Valid @RequestBody ServicioAdicionalRequest request) {
 		ServicioAdicionalResponse creado = service.crear(request);
@@ -95,6 +98,7 @@ public class ServicioAdicionalController {
 					examples = @ExampleObject(value = ApiDoc.E404_SERVICIO))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN11_SERVICIO))) })
+	@PreAuthorize(Permisos.ADMIN)
 	@PutMapping("/{id}")
 	public ServicioAdicionalResponse actualizar(@Parameter(description = "Id de el servicio adicional", example = "1") @PathVariable Long id, @Valid @RequestBody ServicioAdicionalRequest request) {
 		return service.actualizar(id, request);
@@ -113,6 +117,7 @@ public class ServicioAdicionalController {
 					examples = @ExampleObject(value = ApiDoc.E404_SERVICIO))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN12_SERVICIO))) })
+	@PreAuthorize(Permisos.ADMIN)
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> eliminar(@Parameter(description = "Id de el servicio adicional", example = "1") @PathVariable Long id) {
 		service.eliminar(id);

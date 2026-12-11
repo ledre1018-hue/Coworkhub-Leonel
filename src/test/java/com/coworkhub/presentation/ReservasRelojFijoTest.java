@@ -7,12 +7,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static com.coworkhub.presentation.AuthTestHelper.bearer;
 
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -66,6 +68,14 @@ class ReservasRelojFijoTest {
 		this.mvc = mvc;
 		this.planRepository = planRepository;
 		this.memberRepository = memberRepository;
+	}
+
+	/** Token real del ADMIN, obtenido con POST /auth/login. */
+	private String token;
+
+	@BeforeEach
+	void iniciarSesionComoAdmin() throws Exception {
+		token = AuthTestHelper.token(mvc, AuthTestHelper.ADMIN);
 	}
 
 	@Test
@@ -124,9 +134,9 @@ class ReservasRelojFijoTest {
 			.andExpect(jsonPath("$.cantidadReservas").value(4));
 
 		// C se cancela con 3 dias: sin cargo y sus horas vuelven al mes
-		mvc.perform(post("/api/reservas/" + c + "/cancelar")).andExpect(jsonPath("$.cargoCancelacion").value(0.0));
+		mvc.perform(post("/api/reservas/" + c + "/cancelar").with(bearer(token))).andExpect(jsonPath("$.cargoCancelacion").value(0.0));
 		// D se cancela con 10 h: cargo del 50 % y sus horas NO vuelven
-		mvc.perform(post("/api/reservas/" + d + "/cancelar")).andExpect(jsonPath("$.cargoCancelacion").value(20000.0));
+		mvc.perform(post("/api/reservas/" + d + "/cancelar").with(bearer(token))).andExpect(jsonPath("$.cargoCancelacion").value(20000.0));
 
 		consumo(miembro).andExpect(jsonPath("$.horasConsumidas").value(5.0)) // 2 + 2 + 1 (D, con cargo)
 			.andExpect(jsonPath("$.horasExceso").value(2.0))
@@ -143,9 +153,9 @@ class ReservasRelojFijoTest {
 			.andExpect(jsonPath("$.costoServicios").value(10000.0)));
 
 		mvc.perform(put("/api/servicios-adicionales/1").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"nombre\": \"Café\", \"precioUnitario\": 9000}")).andExpect(status().isOk());
+			.content("{\"nombre\": \"Café\", \"precioUnitario\": 9000}").with(bearer(token))).andExpect(status().isOk());
 
-		mvc.perform(get("/api/reservas/" + id))
+		mvc.perform(get("/api/reservas/" + id).with(bearer(token)))
 			.andExpect(jsonPath("$.servicios[0].precioAplicado").value(5000.0))
 			.andExpect(jsonPath("$.costoServicios").value(10000.0))
 			.andExpect(jsonPath("$.costoTotal").value(10000.0));
@@ -156,13 +166,13 @@ class ReservasRelojFijoTest {
 			.andExpect(jsonPath("$.servicios[0].cantidad").value(3))
 			.andExpect(jsonPath("$.costoServicios").value(15000.0));
 		agregarServicio(id, 2, 4).andExpect(jsonPath("$.costoServicios").value(17000.0));
-		mvc.perform(delete("/api/reservas/" + id + "/servicios/2"))
+		mvc.perform(delete("/api/reservas/" + id + "/servicios/2").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.costoServicios").value(15000.0))
 			.andExpect(jsonPath("$.costoTotal").value(15000.0));
 
 		// RN-10: confirmada ya no admite cambios de servicios
-		mvc.perform(post("/api/reservas/" + id + "/confirmar")).andExpect(jsonPath("$.estado").value("CONFIRMED"));
+		mvc.perform(post("/api/reservas/" + id + "/confirmar").with(bearer(token))).andExpect(jsonPath("$.estado").value("CONFIRMED"));
 		agregarServicio(id, 2, 1).andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("RN-10"));
 	}
 
@@ -191,16 +201,16 @@ class ReservasRelojFijoTest {
 		String json = """
 				{"salaId": %d, "miembroId": %d, "inicio": "%s", "fin": "%s", "asistentes": %d, "servicios": %s}
 				""".formatted(salaId, miembroId, inicio, fin, asistentes, servicios);
-		return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json));
+		return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json).with(bearer(token)));
 	}
 
 	private ResultActions agregarServicio(long reservaId, long servicioId, int cantidad) throws Exception {
 		return mvc.perform(post("/api/reservas/" + reservaId + "/servicios").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"servicioId\": %d, \"cantidad\": %d}".formatted(servicioId, cantidad)));
+			.content("{\"servicioId\": %d, \"cantidad\": %d}".formatted(servicioId, cantidad)).with(bearer(token)));
 	}
 
 	private ResultActions consumo(long miembroId) throws Exception {
-		return mvc.perform(get("/api/miembros/" + miembroId + "/consumo").param("mes", "2030-06"))
+		return mvc.perform(get("/api/miembros/" + miembroId + "/consumo").param("mes", "2030-06").with(bearer(token)))
 			.andExpect(status().isOk());
 	}
 

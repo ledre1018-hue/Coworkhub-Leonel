@@ -10,10 +10,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static com.coworkhub.presentation.AuthTestHelper.bearer;
 
 import java.time.Clock;
 import java.time.LocalDate;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +44,14 @@ class ReservasEscenariosTest {
 		this.hoy = LocalDate.now(clock);
 	}
 
+	/** Token real del ADMIN, obtenido con POST /auth/login. */
+	private String token;
+
+	@BeforeEach
+	void iniciarSesionComoAdmin() throws Exception {
+		token = AuthTestHelper.token(mvc, AuthTestHelper.ADMIN);
+	}
+
 	@Test
 	void escenario2TraslapeResponde409RN01() throws Exception {
 		// La sala 1 tiene una PENDING en 2 dias de 10:00 a 12:00
@@ -61,7 +71,7 @@ class ReservasEscenariosTest {
 
 	@Test
 	void escenario5CancelarCon30HorasNoTieneCargo() throws Exception {
-		mvc.perform(post("/api/reservas/1/cancelar"))
+		mvc.perform(post("/api/reservas/1/cancelar").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.estado").value("CANCELLED"))
 			.andExpect(jsonPath("$.cargoCancelacion").value(0.0));
@@ -70,7 +80,7 @@ class ReservasEscenariosTest {
 	@Test
 	void escenario6CancelarCon5HorasCobraElCincuentaPorCiento() throws Exception {
 		// costoSala de la reserva 2 = 30000.00
-		mvc.perform(post("/api/reservas/2/cancelar"))
+		mvc.perform(post("/api/reservas/2/cancelar").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.estado").value("CANCELLED"))
 			.andExpect(jsonPath("$.cargoCancelacion").value(15000.0));
@@ -78,17 +88,17 @@ class ReservasEscenariosTest {
 
 	@Test
 	void escenario7CancelarConMenosDe2HorasResponde409RN08YNoCambiaNada() throws Exception {
-		mvc.perform(post("/api/reservas/3/cancelar"))
+		mvc.perform(post("/api/reservas/3/cancelar").with(bearer(token)))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.codigo").value("RN-08"));
-		mvc.perform(get("/api/reservas/3"))
+		mvc.perform(get("/api/reservas/3").with(bearer(token)))
 			.andExpect(jsonPath("$.estado").value("CONFIRMED"))
 			.andExpect(jsonPath("$.cargoCancelacion").value(0.0));
 	}
 
 	@Test
 	void escenario8ConfirmarUnaCanceladaResponde409RN09() throws Exception {
-		mvc.perform(post("/api/reservas/14/confirmar"))
+		mvc.perform(post("/api/reservas/14/confirmar").with(bearer(token)))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.codigo").value("RN-09"))
 			.andExpect(jsonPath("$.error", containsString("CANCELLED")));
@@ -96,7 +106,7 @@ class ReservasEscenariosTest {
 
 	@Test
 	void escenario11EliminarSalaConReservasFuturasResponde409RN12() throws Exception {
-		mvc.perform(delete("/api/salas/1"))
+		mvc.perform(delete("/api/salas/1").with(bearer(token)))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.codigo").value("RN-12"));
 	}
@@ -108,7 +118,7 @@ class ReservasEscenariosTest {
 		mvc.perform(get("/api/disponibilidad").param("sedeId", "2")
 			.param("fecha", manana)
 			.param("horaInicio", "09:00")
-			.param("horaFin", "10:00"))
+			.param("horaFin", "10:00").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[*].id", not(hasItem(4))))
 			.andExpect(jsonPath("$[*].id", not(hasItem(6))))
@@ -119,35 +129,35 @@ class ReservasEscenariosTest {
 			.param("horaInicio", "10:00")
 			.param("horaFin", "11:00")
 			.param("capacidadMinima", "5")
-			.param("equipamientoIds", "1,2"))
+			.param("equipamientoIds", "1,2").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[*].id").value(4));
 	}
 
 	@Test
 	void listarReservasExigeExactamenteUnFiltro() throws Exception {
-		mvc.perform(get("/api/reservas").param("miembroId", "1"))
+		mvc.perform(get("/api/reservas").param("miembroId", "1").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[*].miembroId", everyItem(is(1))));
-		mvc.perform(get("/api/reservas").param("salaId", "4").param("fecha", hoy.plusDays(1).toString()))
+		mvc.perform(get("/api/reservas").param("salaId", "4").param("fecha", hoy.plusDays(1).toString()).with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].id").value(4));
-		mvc.perform(get("/api/reservas").param("estado", "CANCELLED"))
+		mvc.perform(get("/api/reservas").param("estado", "CANCELLED").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[*].estado", everyItem(is("CANCELLED"))));
-		mvc.perform(get("/api/reservas")).andExpect(status().isBadRequest())
+		mvc.perform(get("/api/reservas").with(bearer(token))).andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.codigo").value("VALIDACION"));
-		mvc.perform(get("/api/reservas").param("miembroId", "1").param("estado", "PENDING"))
+		mvc.perform(get("/api/reservas").param("miembroId", "1").param("estado", "PENDING").with(bearer(token)))
 			.andExpect(status().isBadRequest());
-		mvc.perform(get("/api/reservas").param("salaId", "4")).andExpect(status().isBadRequest());
+		mvc.perform(get("/api/reservas").param("salaId", "4").with(bearer(token))).andExpect(status().isBadRequest());
 	}
 
 	@Test
 	void consumoConMesInvalidoResponde400YMiembroInexistente404() throws Exception {
-		mvc.perform(get("/api/miembros/1/consumo").param("mes", "2026-13"))
+		mvc.perform(get("/api/miembros/1/consumo").param("mes", "2026-13").with(bearer(token)))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.codigo").value("VALIDACION"));
-		mvc.perform(get("/api/miembros/999/consumo").param("mes", "2026-12"))
+		mvc.perform(get("/api/miembros/999/consumo").param("mes", "2026-12").with(bearer(token)))
 			.andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.codigo").value("NO_ENCONTRADO"));
 	}
@@ -157,7 +167,7 @@ class ReservasEscenariosTest {
 		String json = """
 				{"salaId": %d, "miembroId": %d, "inicio": "%s", "fin": "%s", "asistentes": %d}
 				""".formatted(salaId, miembroId, inicio, fin, asistentes);
-		return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json));
+		return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json).with(bearer(token)));
 	}
 
 }

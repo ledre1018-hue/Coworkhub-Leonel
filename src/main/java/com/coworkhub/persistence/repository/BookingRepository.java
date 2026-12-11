@@ -37,6 +37,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 	List<Booking> findByMemberIdAndPeriodo(@Param("memberId") Long memberId, @Param("desde") LocalDateTime desde,
 			@Param("hasta") LocalDateTime hasta);
 
+	/** Dueno de la reserva, para el control de acceso de un MEMBER (RN-13). */
+	@Query("select b.member.id from Booking b where b.id = :id")
+	Optional<Long> findMemberIdById(@Param("id") Long id);
+
 	long countByRoomId(Long roomId);
 
 	long countByMemberId(Long memberId);

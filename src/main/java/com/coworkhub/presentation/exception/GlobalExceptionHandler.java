@@ -1,8 +1,6 @@
 package com.coworkhub.presentation.exception;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.stream.Collectors;
 
 import org.hibernate.exception.ConstraintViolationException;
@@ -16,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
@@ -30,6 +30,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.coworkhub.business.exception.RecursoNoEncontradoException;
 import com.coworkhub.business.exception.ReglaNegocioException;
 import com.coworkhub.business.exception.SolicitudInvalidaException;
+import com.coworkhub.config.security.RespuestaErrorSeguridad;
 import com.coworkhub.presentation.dto.ErrorResponse;
 
 /**
@@ -64,6 +65,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(ReglaNegocioException.class)
 	public ResponseEntity<Object> reglaNegocio(ReglaNegocioException ex) {
 		return responder(HttpStatus.CONFLICT, ex.getMessage(), ex.getCodigo());
+	}
+
+	/** Credenciales invalidas en POST /auth/login. */
+	@ExceptionHandler(AuthenticationException.class)
+	public ResponseEntity<Object> noAutenticado(AuthenticationException ex) {
+		return responder(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos",
+				RespuestaErrorSeguridad.NO_AUTENTICADO);
+	}
+
+	/** AccessDeniedException de @PreAuthorize (RN-13): 403 con el mismo cuerpo y codigo que el AccessDeniedHandler. */
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<Object> accesoDenegado(AccessDeniedException ex) {
+		return responder(HttpStatus.FORBIDDEN, RespuestaErrorSeguridad.MENSAJE_SIN_PERMISO,
+				RespuestaErrorSeguridad.ACCESO_DENEGADO);
 	}
 
 	@ExceptionHandler(SolicitudInvalidaException.class)
@@ -167,8 +182,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	// ---- Utilidades ----
 
 	private ResponseEntity<Object> responder(HttpStatus status, String mensaje, String codigo) {
-		String timestamp = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS).toString();
-		return ResponseEntity.status(status).body(new ErrorResponse(mensaje, codigo, timestamp));
+		return ResponseEntity.status(status).body(ErrorResponse.de(mensaje, codigo, clock));
 	}
 
 	private static HttpHeaders sinContentType(HttpHeaders headers) {

@@ -13,7 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Documentacion OpenAPI: JSON en /v3/api-docs (completo y por grupos) e interfaz en /doc/swagger-ui.html. */
+/** Documentacion OpenAPI, publica (sin token): JSON en /v3/api-docs (completo y por grupos) e interfaz en /doc/swagger-ui.html. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class OpenApiDocsTest {
@@ -21,7 +21,7 @@ class OpenApiDocsTest {
 	private static final String[] PATHS_PRINCIPALES = { "/api/sedes", "/api/sedes/{id}", "/api/salas",
 			"/api/salas/{id}", "/api/equipamientos", "/api/servicios-adicionales", "/api/planes", "/api/miembros",
 			"/api/miembros/{id}/consumo", "/api/miembros/{id}/suspender", "/api/disponibilidad", "/api/reservas",
-			"/api/reservas/{id}", "/api/reservas/{id}/servicios", "/api/reservas/{id}/cancelar" };
+			"/api/reservas/{id}", "/api/reservas/{id}/servicios", "/api/reservas/{id}/cancelar", "/auth/login", "/auth/perfil" };
 
 	private final MockMvc mvc;
 
@@ -53,6 +53,9 @@ class OpenApiDocsTest {
 			.andExpect(jsonPath("$.paths['/api/miembros/{id}/consumo']").exists());
 		mvc.perform(get("/v3/api-docs/reservas")).andExpect(status().isOk())
 			.andExpect(jsonPath("$.paths['/api/reservas/{id}/cancelar']").exists());
+		mvc.perform(get("/v3/api-docs/autenticacion")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.paths['/auth/login']").exists())
+			.andExpect(jsonPath("$.paths['/auth/perfil']").exists());
 		mvc.perform(get("/v3/api-docs/disponibilidad")).andExpect(status().isOk())
 			.andExpect(jsonPath("$.paths['/api/disponibilidad']").exists());
 	}

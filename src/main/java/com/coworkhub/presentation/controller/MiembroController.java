@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.coworkhub.business.service.ConsumoService;
 import com.coworkhub.business.service.MiembroService;
 import com.coworkhub.persistence.entity.MemberStatus;
+import com.coworkhub.config.security.Permisos;
 import com.coworkhub.presentation.doc.ApiDoc;
 import com.coworkhub.presentation.dto.ConsumoResponse;
 import com.coworkhub.presentation.dto.ErrorResponse;
@@ -60,6 +62,7 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E401))),
 			@ApiResponse(responseCode = "403", description = ApiDoc.D403, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E403))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@GetMapping
 	public List<MiembroResponse> listar(
 			@Parameter(description = "Parte del nombre completo (opcional)", example = "gómez") @RequestParam(required = false) String nombre,
@@ -67,7 +70,7 @@ public class MiembroController {
 		return service.listar(nombre, estado);
 	}
 
-	@Operation(summary = "Obtener un miembro", description = "Devuelve el miembro con el id indicado, sin la contraseña." + ApiDoc.ROL_ADMIN_RECEPCION)
+	@Operation(summary = "Obtener un miembro", description = "Devuelve el miembro con el id indicado, sin la contraseña. Un MEMBER solo puede ver el suyo (si no, 403)." + ApiDoc.ROL_MIEMBRO_PROPIO)
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Miembro encontrado"),
 			@ApiResponse(responseCode = "400", description = ApiDoc.D400, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
@@ -78,6 +81,7 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "404", description = ApiDoc.D404, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E404_MIEMBRO))) })
+	@PreAuthorize(Permisos.MIEMBRO_PROPIO)
 	@GetMapping("/{id}")
 	public MiembroResponse obtener(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id) {
 		return service.obtener(id);
@@ -96,13 +100,14 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E404_PLAN))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN11_MIEMBRO))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PostMapping
 	public ResponseEntity<MiembroResponse> registrar(@Valid @RequestBody MiembroRequest request) {
 		MiembroResponse creado = service.registrar(request);
 		return ResponseEntity.created(URI.create("/api/miembros/" + creado.id())).body(creado);
 	}
 
-	@Operation(summary = "Consumo mensual de un miembro", description = "Horas incluidas del plan, horas consumidas y en exceso, totales cobrados por salas y servicios, cargos por cancelación y cantidad de reservas del mes, con las mismas reglas del costo (RN-07). Las canceladas con cargo siguen contando sus horas." + ApiDoc.ROL_TODOS_CONSUMO_PROPIO)
+	@Operation(summary = "Consumo mensual de un miembro", description = "Horas incluidas del plan, horas consumidas y en exceso, totales cobrados por salas y servicios, cargos por cancelación y cantidad de reservas del mes, con las mismas reglas del costo (RN-07). Las canceladas con cargo siguen contando sus horas." + ApiDoc.ROL_MIEMBRO_PROPIO)
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Consumo del mes"),
 			@ApiResponse(responseCode = "400", description = ApiDoc.D400, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
@@ -113,6 +118,7 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "404", description = ApiDoc.D404, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E404_MIEMBRO))) })
+	@PreAuthorize(Permisos.MIEMBRO_PROPIO)
 	@GetMapping("/{id}/consumo")
 	public ConsumoResponse consumo(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id,
 			@Parameter(description = "Mes en formato yyyy-MM", example = "2030-06", schema = @Schema(type = "string", pattern = "^\\d{4}-\\d{2}$"))
@@ -135,6 +141,7 @@ public class MiembroController {
 							@ExampleObject(name = "plan", value = ApiDoc.E404_PLAN) })),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN11_MIEMBRO))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PutMapping("/{id}")
 	public MiembroResponse actualizar(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id, @Valid @RequestBody MiembroUpdateRequest request) {
 		return service.actualizar(id, request);
@@ -151,6 +158,7 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "404", description = ApiDoc.D404, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E404_MIEMBRO))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PatchMapping("/{id}/suspender")
 	public MiembroResponse suspender(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id) {
 		return service.suspender(id);
@@ -167,12 +175,13 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "404", description = ApiDoc.D404, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E404_MIEMBRO))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PatchMapping("/{id}/activar")
 	public MiembroResponse activar(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id) {
 		return service.activar(id);
 	}
 
-	@Operation(summary = "Eliminar un miembro", description = "Elimina el miembro y su cuenta. Si tiene reservas responde 409 RN-12." + ApiDoc.ROL_ADMIN)
+	@Operation(summary = "Eliminar un miembro", description = "Elimina el miembro y su cuenta. Si tiene reservas responde 409 RN-12." + ApiDoc.ROL_ADMIN_RECEPCION)
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Eliminado, sin cuerpo"),
 			@ApiResponse(responseCode = "400", description = ApiDoc.D400, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
@@ -185,6 +194,7 @@ public class MiembroController {
 					examples = @ExampleObject(value = ApiDoc.E404_MIEMBRO))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN12_MIEMBRO))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> eliminar(@Parameter(description = "Id del miembro", example = "1") @PathVariable Long id) {
 		service.eliminar(id);

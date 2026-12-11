@@ -2,6 +2,7 @@ package com.coworkhub.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static com.coworkhub.presentation.AuthTestHelper.bearer;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,6 +46,14 @@ class ReservaConcurrenciaTest {
 		this.dia = LocalDate.now(clock).plusDays(10); // sin reservas de import.sql
 	}
 
+	/** Token real del ADMIN, obtenido con POST /auth/login. */
+	private String token;
+
+	@BeforeEach
+	void iniciarSesionComoAdmin() throws Exception {
+		token = AuthTestHelper.token(mvc, AuthTestHelper.ADMIN);
+	}
+
 	@AfterEach
 	void borrarReservasCreadas() {
 		bookingRepository.deleteAll(bookingRepository.findByRoomIdAndStartTimeBetween(SALA, dia.atStartOfDay(),
@@ -62,7 +72,7 @@ class ReservaConcurrenciaTest {
 						""".formatted(SALA, miembro, dia, dia);
 				respuestas.add(hilos.submit(() -> {
 					salida.await();
-					return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json))
+					return mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(json).with(bearer(token)))
 						.andReturn()
 						.getResponse();
 				}));

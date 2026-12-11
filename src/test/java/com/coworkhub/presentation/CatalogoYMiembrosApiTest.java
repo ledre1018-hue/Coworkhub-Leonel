@@ -12,7 +12,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static com.coworkhub.presentation.AuthTestHelper.bearer;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,6 +49,14 @@ class CatalogoYMiembrosApiTest {
 		this.passwordEncoder = passwordEncoder;
 	}
 
+	/** Token real del ADMIN, obtenido con POST /auth/login. */
+	private String token;
+
+	@BeforeEach
+	void iniciarSesionComoAdmin() throws Exception {
+		token = AuthTestHelper.token(mvc, AuthTestHelper.ADMIN);
+	}
+
 	@Test
 	void crearSedeSinNombreResponde400ConCuerpoDeError() throws Exception {
 		postJson("/api/sedes", """
@@ -62,7 +72,7 @@ class CatalogoYMiembrosApiTest {
 	void jsonMalFormadoYParametroInvalidoResponden400() throws Exception {
 		postJson("/api/sedes", "{\"nombre\": ").andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.codigo").value("VALIDACION"));
-		mvc.perform(get("/api/miembros").param("estado", "BORRADO"))
+		mvc.perform(get("/api/miembros").param("estado", "BORRADO").with(bearer(token)))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.codigo").value("VALIDACION"))
 			.andExpect(jsonPath("$.error", containsString("estado")));
@@ -81,7 +91,7 @@ class CatalogoYMiembrosApiTest {
 
 	@Test
 	void eliminarSedeConSalasResponde409RN12() throws Exception {
-		mvc.perform(delete("/api/sedes/1"))
+		mvc.perform(delete("/api/sedes/1").with(bearer(token)))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.codigo").value("RN-12"))
 			.andExpect(jsonPath("$.error", containsString("sala")));
@@ -91,7 +101,7 @@ class CatalogoYMiembrosApiTest {
 	void idInexistenteResponde404() throws Exception {
 		for (String recurso : new String[] { "sedes", "salas", "equipamientos", "servicios-adicionales", "planes",
 				"miembros" }) {
-			mvc.perform(get("/api/" + recurso + "/999999"))
+			mvc.perform(get("/api/" + recurso + "/999999").with(bearer(token)))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.codigo").value("NO_ENCONTRADO"))
 				.andExpect(jsonPath("$.timestamp", matchesPattern(ISO_UTC)));
@@ -118,7 +128,7 @@ class CatalogoYMiembrosApiTest {
 
 	@Test
 	void filtrarMiembrosSuspendidosDevuelveSoloSuspendidos() throws Exception {
-		mvc.perform(get("/api/miembros").param("estado", "SUSPENDED"))
+		mvc.perform(get("/api/miembros").param("estado", "SUSPENDED").with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[*].estado", everyItem(is("SUSPENDED"))))
@@ -138,13 +148,13 @@ class CatalogoYMiembrosApiTest {
 			.getResponse()
 			.getHeader("Location");
 
-		mvc.perform(get(location))
+		mvc.perform(get(location).with(bearer(token)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.equipamientos[*].nombre", containsInAnyOrder("Proyector", "Videoconferencia")));
 	}
 
 	private ResultActions postJson(String url, String json) throws Exception {
-		return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
+		return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json).with(bearer(token)));
 	}
 
 }

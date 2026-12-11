@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.coworkhub.business.service.ReservaService;
 import com.coworkhub.persistence.entity.BookingStatus;
+import com.coworkhub.config.security.Permisos;
 import com.coworkhub.presentation.doc.ApiDoc;
 import com.coworkhub.presentation.dto.ErrorResponse;
 import com.coworkhub.presentation.dto.ReservaRequest;
@@ -67,7 +69,7 @@ public class ReservaController {
 		this.service = service;
 	}
 
-	@Operation(summary = "Crear una reserva", description = "Crea la reserva en estado PENDING. Valida RN-02 (duración de 30 min a 8 h en múltiplos de 30, mismo día), RN-03 (horario de la sede, en el futuro y con la anticipación mínima), RN-04 (sala activa y capacidad), RN-05 (miembro ACTIVE), RN-06 (máximo de reservas activas del plan) y RN-01 (sin traslape, también con solicitudes simultáneas). Calcula costoSala con las horas incluidas del plan y el descuento en exceso (RN-07) y guarda el precio vigente de cada servicio." + ApiDoc.ROL_TODOS_RESERVA_PROPIA)
+	@Operation(summary = "Crear una reserva", description = "Crea la reserva en estado PENDING. Un MEMBER solo puede reservar con su propio miembroId (si no, 403). Valida RN-02 (duración de 30 min a 8 h en múltiplos de 30, mismo día), RN-03 (horario de la sede, en el futuro y con la anticipación mínima), RN-04 (sala activa y capacidad), RN-05 (miembro ACTIVE), RN-06 (máximo de reservas activas del plan) y RN-01 (sin traslape, también con solicitudes simultáneas). Calcula costoSala con las horas incluidas del plan y el descuento en exceso (RN-07) y guarda el precio vigente de cada servicio." + ApiDoc.ROL_TODOS_RESERVA_PROPIA)
 	@ApiResponses({
 			@ApiResponse(responseCode = "201", description = "Reserva creada en estado PENDING"),
 			@ApiResponse(responseCode = "400", description = ApiDoc.D400, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
@@ -89,6 +91,7 @@ public class ReservaController {
 							@ExampleObject(name = "RN-04 sala", value = ApiDoc.E409_RN04),
 							@ExampleObject(name = "RN-05 miembro", value = ApiDoc.E409_RN05),
 							@ExampleObject(name = "RN-06 máximo", value = ApiDoc.E409_RN06) })) })
+	@PreAuthorize(Permisos.CREAR_RESERVA_PROPIA)
 	@PostMapping
 	public ResponseEntity<ReservaResponse> crear(
 			@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Reserva a crear; servicios es opcional", required = true,
@@ -111,12 +114,13 @@ public class ReservaController {
 					examples = @ExampleObject(value = ApiDoc.E403))),
 			@ApiResponse(responseCode = "404", description = ApiDoc.D404, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E404_RESERVA))) })
+	@PreAuthorize(Permisos.RESERVA_PROPIA)
 	@GetMapping("/{id}")
 	public ReservaResponse obtener(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id) {
 		return service.obtener(id);
 	}
 
-	@Operation(summary = "Listar reservas", description = "Requiere exactamente UNO de estos filtros: ?miembroId= | ?salaId= junto con ?fecha= | ?estado=. Sin filtro o con una combinación inválida responde 400." + ApiDoc.ROL_TODOS_RESERVA_PROPIA)
+	@Operation(summary = "Listar reservas", description = "Requiere exactamente UNO de estos filtros: ?miembroId= | ?salaId= junto con ?fecha= | ?estado=. Sin filtro o con una combinación inválida responde 400. Un MEMBER solo puede usar ?miembroId= con su propio id; los filtros ?salaId=&fecha= y ?estado= son solo para ADMIN y RECEPTIONIST (403)." + ApiDoc.ROL_TODOS_RESERVA_PROPIA)
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Reservas que cumplen el filtro, ordenadas por inicio"),
 			@ApiResponse(responseCode = "400", description = ApiDoc.D400, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
@@ -129,6 +133,7 @@ public class ReservaController {
 					examples = {
 							@ExampleObject(name = "miembro", value = ApiDoc.E404_MIEMBRO),
 							@ExampleObject(name = "sala", value = ApiDoc.E404) })) })
+	@PreAuthorize(Permisos.LISTAR_RESERVAS)
 	@GetMapping
 	public List<ReservaResponse> listar(
 			@Parameter(description = "Filtro 1: reservas del miembro", example = "1") @RequestParam(required = false) Long miembroId,
@@ -154,6 +159,7 @@ public class ReservaController {
 							@ExampleObject(name = "servicio", value = ApiDoc.E404_SERVICIO) })),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN10))) })
+	@PreAuthorize(Permisos.RESERVA_PROPIA)
 	@PostMapping("/{id}/servicios")
 	public ReservaResponse agregarServicio(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id, @Valid @RequestBody ServicioReservaRequest request) {
 		return service.agregarServicio(id, request);
@@ -174,6 +180,7 @@ public class ReservaController {
 							@ExampleObject(name = "servicio", value = ApiDoc.E404_SERVICIO) })),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN10))) })
+	@PreAuthorize(Permisos.RESERVA_PROPIA)
 	@DeleteMapping("/{id}/servicios/{servicioId}")
 	public ReservaResponse quitarServicio(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id,
 			@Parameter(description = "Id del servicio adicional a quitar", example = "3") @PathVariable Long servicioId) {
@@ -193,6 +200,7 @@ public class ReservaController {
 					examples = @ExampleObject(value = ApiDoc.E404_RESERVA))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN09))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PostMapping("/{id}/confirmar")
 	public ReservaResponse confirmar(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id) {
 		return service.confirmar(id);
@@ -211,6 +219,7 @@ public class ReservaController {
 					examples = @ExampleObject(value = ApiDoc.E404_RESERVA))),
 			@ApiResponse(responseCode = "409", description = ApiDoc.D409, content = @Content(mediaType = ApiDoc.JSON, schema = @Schema(implementation = ErrorResponse.class),
 					examples = @ExampleObject(value = ApiDoc.E409_RN09))) })
+	@PreAuthorize(Permisos.ADMIN_O_RECEPCION)
 	@PostMapping("/{id}/completar")
 	public ReservaResponse completar(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id) {
 		return service.completar(id);
@@ -231,6 +240,7 @@ public class ReservaController {
 					examples = {
 							@ExampleObject(name = "RN-08", value = ApiDoc.E409_RN08),
 							@ExampleObject(name = "RN-09", value = ApiDoc.E409_RN09) })) })
+	@PreAuthorize(Permisos.RESERVA_PROPIA)
 	@PostMapping("/{id}/cancelar")
 	public ReservaResponse cancelar(@Parameter(description = "Id de la reserva", example = "1") @PathVariable Long id) {
 		return service.cancelar(id);

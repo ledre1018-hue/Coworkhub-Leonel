@@ -13,14 +13,15 @@ public final class ApiDoc {
 	public static final String ROL_TODOS = "\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER.";
 	public static final String ROL_ADMIN = "\n\n**Roles:** ADMIN.";
 	public static final String ROL_ADMIN_RECEPCION = "\n\n**Roles:** ADMIN, RECEPTIONIST.";
+	public static final String ROL_MIEMBRO_PROPIO = "\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo su propio miembro).";
 	public static final String ROL_TODOS_RESERVA_PROPIA = "\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo sobre sus propias reservas).";
 	public static final String ROL_TODOS_CONSUMO_PROPIO = "\n\n**Roles:** ADMIN, RECEPTIONIST, MEMBER (un MEMBER solo su propio consumo).";
 
 	// ---- Descripciones de respuesta ----
 
 	public static final String D400 = "Datos faltantes o con formato inválido (cuerpo, JSON mal formado o parámetros)";
-	public static final String D401 = "Falta el token JWT o no es válido (se aplicará en la fase de seguridad)";
-	public static final String D403 = "El rol del usuario no permite esta operación (se aplicará en la fase de seguridad)";
+	public static final String D401 = "Falta el token JWT, expiró, está mal firmado o fue alterado";
+	public static final String D403 = "El rol del usuario no permite esta operación o el recurso no es suyo (RN-13)";
 	public static final String D404 = "Recurso inexistente";
 	public static final String D409 = "Se viola una regla de negocio";
 
@@ -33,7 +34,9 @@ public final class ApiDoc {
 	public static final String E400_FILTROS = "{\"error\":\"Usa exactamente un filtro: ?miembroId=, ?salaId= junto con ?fecha=, o ?estado=\",\"codigo\":\"VALIDACION\"," + TS;
 	public static final String E400_MES = "{\"error\":\"El parámetro 'mes' tiene un valor inválido: '2030-13'\",\"codigo\":\"VALIDACION\"," + TS;
 	public static final String E400_RESERVA = "{\"error\":\"El inicio es obligatorio (formato yyyy-MM-ddTHH:mm)\",\"codigo\":\"VALIDACION\"," + TS;
-	public static final String E401 = "{\"error\":\"Se requiere un token JWT válido\",\"codigo\":\"NO_AUTENTICADO\"," + TS;
+	public static final String E400_LOGIN = "{\"error\":\"El usuario es obligatorio\",\"codigo\":\"VALIDACION\"," + TS;
+	public static final String E401_LOGIN = "{\"error\":\"Usuario o contraseña incorrectos\",\"codigo\":\"NO_AUTENTICADO\"," + TS;
+	public static final String E401 = "{\"error\":\"Se requiere autenticación: envía el token en el encabezado Authorization: Bearer <token>\",\"codigo\":\"NO_AUTENTICADO\"," + TS;
 	public static final String E403 = "{\"error\":\"No tienes permiso para realizar esta operación\",\"codigo\":\"ACCESO_DENEGADO\"," + TS;
 	public static final String E404 = "{\"error\":\"La sala con id 99 no existe\",\"codigo\":\"NO_ENCONTRADO\"," + TS;
 	public static final String E404_SEDE = "{\"error\":\"La sede con id 99 no existe\",\"codigo\":\"NO_ENCONTRADO\"," + TS;

@@ -33,14 +33,25 @@ public class OpenApiConfig {
 						`{"error": "mensaje", "codigo": "RN-xx | VALIDACION | NO_ENCONTRADO | ERROR_INTERNO", \
 						"timestamp": "2030-06-03T13:00:00Z"}`.
 
-						La autenticación con JWT (botón Authorize) y los roles ADMIN, RECEPTIONIST y MEMBER \
-						se aplicarán en la fase de seguridad; por ahora ningún endpoint exige token."""))
+						Autenticación: inicia sesión con POST /auth/login y usa el token en el botón Authorize \
+						(Authorization: Bearer <token>). Todos los endpoints exigen token salvo /auth/login. Roles: \
+						ADMIN, RECEPTIONIST y MEMBER; un MEMBER solo opera sobre su propio miembro y sus reservas \
+						(RN-13). Sin token o con token inválido: 401 NO_AUTENTICADO; sin permiso: 403 ACCESO_DENEGADO."""))
 			.components(new Components().addSecuritySchemes(BEARER_AUTH,
 					new SecurityScheme().type(SecurityScheme.Type.HTTP)
 						.scheme("bearer")
 						.bearerFormat("JWT")
-						.description("Token JWT obtenido al iniciar sesión (fase de seguridad)")))
+						.description("Token JWT obtenido con POST /auth/login")))
 			.addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH));
+	}
+
+	@Bean
+	public GroupedOpenApi autenticacionApi() {
+		return GroupedOpenApi.builder()
+			.group("autenticacion")
+			.displayName("Autenticación")
+			.pathsToMatch("/auth/**")
+			.build();
 	}
 
 	@Bean
