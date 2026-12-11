@@ -41,6 +41,9 @@ public class SecurityConfig {
 				.permitAll()
 				.requestMatchers("/error")
 				.permitAll()
+				// Frontend estatico (src/main/resources/static): solo las paginas y sus recursos
+				.requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.html", "/css/**", "/js/**", "/favicon.ico")
+				.permitAll()
 				.anyRequest()
 				.authenticated())
 			.exceptionHandling(e -> e.authenticationEntryPoint(respuestaError).accessDeniedHandler(respuestaError))

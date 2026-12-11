@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CoWorkHub · Iniciar sesión</title>
+	<link rel="icon" href="data:,">
+	<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+	<main class="pagina-login">
+		<section class="tarjeta-login">
+			<h1>CoWorkHub</h1>
+			<p class="texto-suave">Inicia sesión para gestionar sedes, salas y reservas.</p>
+
+			<div id="mensaje-login" class="mensaje" role="alert" aria-live="polite"></div>
+
+			<form id="form-login" class="formulario" novalidate>
+				<label class="campo ancho-completo">Usuario
+					<input id="usuario" name="username" type="text" autocomplete="username" required>
+				</label>
+				<label class="campo ancho-completo">Contraseña
+					<input id="clave" name="password" type="password" autocomplete="current-password" required>
+				</label>
+				<div class="acciones-formulario">
+					<button id="boton-login" class="boton" type="submit">Ingresar</button>
+				</div>
+			</form>
+
+			<div class="usuarios-prueba">
+				<strong>Usuarios de prueba</strong>
+				<ul>
+					<li><code>admin</code> / <code>admin123</code> (ADMIN)</li>
+					<li><code>recepcion</code> / <code>recep123</code> (RECEPTIONIST)</li>
+					<li><code>ana</code> / <code>ana123</code> (MEMBER)</li>
+					<li><code>luis</code> / <code>luis123</code> (MEMBER)</li>
+				</ul>
+			</div>
+		</section>
+	</main>
+
+	<script src="js/ui.js"></script>
+	<script src="js/auth.js"></script>
+	<script src="js/api.js"></script>
+	<script>Auth.iniciarPaginaLogin();</script>
+</body>
+</html>
